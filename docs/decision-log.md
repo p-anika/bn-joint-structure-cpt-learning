@@ -187,6 +187,22 @@ Conventions:
 - **Alternatives considered:** Delete the regression test (forbidden); compare the new CSV only with itself (would no longer pin the reported scores).
 - **Decided by:** Proposed by Claude, approved by Anika
 
+### 69. Edge statuses for the CPDAG comparison
+
+- **Date:** 2026-11-16
+- **Decision:** For step 1.5.3, every pair of nodes joined in either DAG gets one status: *same* (same direction in both DAGs); *reversed-equivalent* (opposite directions, undirected in **both** CPDAGs); *reversed-compelled* (opposite directions, direction fixed in **at least one** CPDAG); *only-gobnilp*; *only-hc*. A column `compelled_in` (both / gobnilp / hc) says which CPDAG fixes a reversed edge, and `cpdag_same` whether the CPDAGs mark the edge identically. SHD is quoted on CPDAGs (bnlearn's default), with the DAG-level value alongside.
+- **Why:** These are the five statuses in the research plan and Anika's prompt. On our data no edge is reversed-equivalent, and the 15 compelled reversals are of two kinds: 11 fixed in opposite directions by both classes, 4 fixed by one class while the other allows both. `compelled_in` keeps that difference visible without changing the requested categories.
+- **Alternatives considered:** "reversed-compelled" only when compelled in both CPDAGs (would leave 4 edges with no status); a sixth status "reversed, compelled in one" (more categories than asked for; the column carries the same information).
+- **Decided by:** Proposed by Claude, approved by Anika
+
+### 70. Two-stage BIC and the three-way BIC cross-check
+
+- **Date:** 2026-11-16
+- **Decision:** The two-stage BIC of a structure is the sum over nodes of the BIC of the type chosen by the tie rule (decision 55); the table-only BIC is the sum of the STD BICs. The table-only BIC of every family is cross-checked between our Python, bnlearn `score(type = "bic", by.node = TRUE)`, and scoring2a's score file. `compare_bic.py` stops with an error if GOBNILP's table-only BIC is below hc's.
+- **Why:** The plan asks for bnlearn as the table-only reference. Per family, not only per network, so a difference could be traced to one node. scoring2a is what GOBNILP actually optimized, so it is the most relevant third opinion; its 6-decimal output limits agreement to about 5e-7 per family.
+- **Alternatives considered:** Two-stage = sum of the maximum BIC per node (differs by at most 1e-6 per node; the winner column is what the model actually uses); comparing totals only.
+- **Decided by:** Proposed by Claude, approved by Anika
+
 ## Repository and process
 
 ### 1. Work in WSL2 Ubuntu
@@ -569,3 +585,27 @@ Conventions:
 - **Why:** The same split was in about eight files, each a chance to drift. Overlapping document types need written boundaries. The paper's introduction, related work and lemma need homes before they are written. Documentation nobody reads lowers the signal.
 - **Alternatives considered:** Numbers wherever useful (drift); no expected values next to commands (a check without its expected value is useless).
 - **Decided by:** Anika
+
+### 71. Code layout of steps 1.5.3–1.5.5
+
+- **Date:** 2026-11-16
+- **Decision:** (a) Python writes both structures as bnlearn model strings (`scripts/export_model_strings.py`, `bnjoint.structures.to_bnlearn_modelstring`); R reads only those. (b) The R scripts live in `R/` (`compare_structures.R`, `score_bnlearn_bic.R`), not in `scripts/` as the research plan suggested, following the CLAUDE.md layout. (c) No `results/structure-comparison.md`: results are written up in `docs/reports/phase-1.5.md`; the results folders hold CSVs, figures and console logs. (d) One results folder per step: `1.5.3-cpdag-comparison/`, `1.5.4-bic-comparison/`, `1.5.5-cpt-type-diff/`. (e) The scoring2a score file is read by `make phase-1.5` but is not a prerequisite, as for the Phase 1 structures (decision 60).
+- **Why:** (a) one tested copy of the GOBNILP log parser; (b, c) CLAUDE.md's layout and "where numbers live" rules win over the plan's file paths; (e) listing it could trigger a 15-minute rescoring.
+- **Alternatives considered:** A GOBNILP log parser in R; building the GOBNILP network from `adjmat.txt` (no variable names; kept as a cross-check instead); a markdown summary in the results folder.
+- **Decided by:** Proposed by Claude, approved by Anika
+
+### 72. R tests run through pytest
+
+- **Date:** 2026-11-16
+- **Decision:** R functions are tested by a plain R script with `stopifnot`-style checks (`R/tests/test_compare_structures.R`), and `tests/test_compare_structures_r.py` runs it plus a full re-run of `R/compare_structures.R` (CSVs compared byte for byte), so `make test` covers R too.
+- **Why:** One command for all tests. The R test package testthat is not installed, and installing packages needs approval; base R is enough for these checks.
+- **Alternatives considered:** Install testthat (ask first; not needed yet); test only the Python side (the classification logic is in R).
+- **Decided by:** Proposed by Claude, approved by Anika
+
+### 73. CPDAG figure drawn with igraph
+
+- **Date:** 2026-11-16
+- **Decision:** The side-by-side CPDAG figure is drawn with the R package igraph (already installed; version in `setup.md`), with one Kamada–Kawai layout (seed 1) shared by both panels, colours from the first three slots of a colour-blind-checked categorical palette plus grey, and dashed lines as a second cue. igraph is called as `igraph::…`, never attached, because its `compare()` hides bnlearn's.
+- **Why:** bnlearn's own `graphviz.compare()` needs Bioconductor's Rgraphviz, which is not installed. A shared layout makes the two panels comparable at a glance.
+- **Alternatives considered:** Install Rgraphviz (needs approval and Bioconductor); qgraph (installed, but less control over per-edge arrowheads); Python matplotlib (no graph-layout package installed).
+- **Decided by:** Proposed by Claude, approved by Anika

@@ -2,7 +2,8 @@
 
 This is the map. Each stage has its own guide with the details:
 [phase-1-pipeline.md](phase-1-pipeline.md), [scoring2a.md](scoring2a.md),
-[cpt-scoring.md](cpt-scoring.md) (also covers Phase 1.5). The function-level "how" is in the docstrings.
+[cpt-scoring.md](cpt-scoring.md) (steps 1.5.1–1.5.2), [structure-comparison.md](structure-comparison.md)
+(steps 1.5.3–1.5.5, which has its own data-flow diagram). The function-level "how" is in the docstrings.
 
 ## Data flow of Phase 1 (`make phase-1`)
 
@@ -38,12 +39,21 @@ flowchart TD
     cmp["scripts/compare_with_table2.py<br/>→ bnjoint.structures"]
     out["…/table2-comparison.csv"]
 
+    s345["steps 1.5.3–1.5.5: export_model_strings.py → R/compare_structures.R,<br/>R/score_bnlearn_bic.R → compare_bic.py, diff_cpt_types.py"]
+    o345["1.5.3-cpdag-comparison/, 1.5.4-bic-comparison/,<br/>1.5.5-cpt-type-diff/"]
+
     raw --> fit
     log --> fit --> c151
     hcout --> fit --> c152
     c152 --> cmp
     t2 --> cmp --> out
+    c151 --> s345
+    c152 --> s345
+    log --> s345
+    hcout --> s345 --> o345
 ```
+
+The detailed flow of steps 1.5.3–1.5.5 is in [structure-comparison.md](structure-comparison.md#data-flow-make-phase-15).
 
 The Phase 1 structures are inputs only: the Makefile reads them without listing them as
 prerequisites, so `make phase-1.5` never rebuilds (rewrites) `results/phase-1/` (decision 60).
@@ -63,7 +73,7 @@ bnlearn's hill-climbing learns the structure the paper used, for comparison.
 | Reusable Python | `src/bnjoint/` | All logic; one copy of each formula |
 | Entry points | `scripts/` (Python, Bash), `R/` | Thin: parse arguments, call the package, print a summary |
 | Other people's programs | `tools/` (source + settings); builds in `~/tools/` | Not edited; binaries not committed |
-| Tests | `tests/` | One file per module, plus regression tests on reported numbers |
+| Tests | `tests/` (R tests in `R/tests/`, run from pytest) | One file per module, plus regression tests on reported numbers |
 | Outputs | `results/<phase>/<experiment>/` (Phase 1: `results/phase-1/`) | One folder per experiment, with a README; a superseded result is deleted and named in the report's History |
 | Orchestration | `Makefile` | One target per stage |
 
@@ -73,14 +83,16 @@ bnlearn's hill-climbing learns the structure the paper used, for comparison.
 |---|---|---|
 | `bnjoint.config` | everything | nothing |
 | `bnjoint.io` | `convert_data.py`, `fit_cpt_types.py`, tests | `config` |
-| `bnjoint.gobnilp_io` | `fit_cpt_types.py`, tests | nothing |
-| `bnjoint.structures` | `fit_cpt_types.py` (`--structure hc`), `compare_with_table2.py`, tests | pandas |
+| `bnjoint.gobnilp_io` | `fit_cpt_types.py`, `export_model_strings.py`, `compare_bic.py`, tests | nothing |
+| `bnjoint.structures` | `fit_cpt_types.py` (`--structure hc`), `compare_with_table2.py`, `export_model_strings.py`, `diff_cpt_types.py`, tests | pandas |
+| `bnjoint.network_scores` | `compare_bic.py`, tests | pandas |
 | `bnjoint.cpt_scores` | `fit_cpt_types.py`, tests | `config`, statsmodels |
 
 ## Make targets
 
 `make help` lists them. `phase-1` (the structures above), `phase-1.5` (CPT types with the tie
-rule on both structures + the Table 2 comparison), `test-data24` (GOBNILP smoke test),
+rule on both structures, the Table 2 comparison, and the CPDAG / BIC / CPT-type comparison of
+the two structures), `test-data24` (GOBNILP smoke test),
 `provenance` (Jirka's R conversion check), `scoring2a` (compile), `test`, `lint`, `format`,
 `inventory`. Make only re-runs a stage when one of its inputs changed; the dependency list of
 each rule is in the `Makefile`, with comments.

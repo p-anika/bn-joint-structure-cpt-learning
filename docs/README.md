@@ -44,10 +44,11 @@ and, for reported numbers that changed, in the report's History section.
 | `code-guide/ARCHITECTURE.md` | Map of how modules, scripts, Make targets and data connect. Start here. |
 | `code-guide/phase-1-pipeline.md` | Guide to the Phase 1 pipeline (`make phase-1`). |
 | `code-guide/cpt-scoring.md` | Guide to STD/MLR/OLR scoring, the tie rule and the Table 2 comparison (`make phase-1.5`). |
+| `code-guide/structure-comparison.md` | Guide to comparing the two structures: CPDAGs, BICs, CPT-type diff (steps 1.5.3–1.5.5). |
 | `code-guide/scoring2a.md` | What de Campos's `scoring2a.c` does, including its pruning. |
 | [`explainers/`](explainers/README.md) | Beginner concept guides; reading order in the README. |
 | `reports/phase-1.md` | Phase 1: the two-stage baseline (exact and hill-climbing structures, CPT types). |
-| `reports/phase-1.5.md` | Phase 1.5: data and reproducibility checks, tie rule, reproducing Table 2. |
+| `reports/phase-1.5.md` | Phase 1.5: data and reproducibility checks, tie rule, reproducing Table 2, CPDAG / BIC / CPT-type comparison of the exact and hc structures. |
 | `reports/infrastructure.md` | Repository, tools and documentation work. |
 | [`theory/`](theory/README.md) | Statements and proofs. |
 | [`reading-notes/`](reading-notes/README.md) | One-page notes on the key papers. |

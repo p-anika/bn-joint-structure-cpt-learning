@@ -1,0 +1,3 @@
+bnlearn table-only BIC, GOBNILP structure: -64837.738627227562 
+bnlearn table-only BIC, hc structure:      -64907.534258674692 
+Wrote results/phase-1.5/1.5.4-bic-comparison/bnlearn-bic-by-node.csv 

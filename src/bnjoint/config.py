@@ -27,6 +27,8 @@ RESULTS: Path = REPO_ROOT / "results"
 BN_DATA_CSV: Path = DATA_RAW / "BN-data.csv"
 DAT_FILE: Path = DATA_PROCESSED / "bn-data-44.dat"  # scoring2a input
 VARNAMES_FILE: Path = DATA_PROCESSED / "bn-data-44-varnames.txt"
+# scoring2a's local BIC scores with the header GOBNILP needs (made by `make phase-1`)
+BNSL_FILE: Path = DATA_PROCESSED / "bn-data-44-bic-fixed.bnsl"
 
 # ---- Phase 1 results ----
 PHASE1_DIR: Path = RESULTS / "phase-1"
@@ -45,6 +47,16 @@ STEP151_CPT_SUMMARY: Path = STEP151_DIR / "cpt-type-summary.csv"
 STEP152_DIR: Path = PHASE15_DIR / "1.5.2-hc-vs-table2"
 STEP152_CPT_SUMMARY: Path = STEP152_DIR / "cpt-type-summary-hc.csv"
 STEP152_COMPARISON: Path = STEP152_DIR / "table2-comparison.csv"
+# 1.5.3: CPDAG comparison of the two structures (Python writes the model strings, R the rest)
+STEP153_DIR: Path = PHASE15_DIR / "1.5.3-cpdag-comparison"
+STEP153_GOBNILP_MODELSTRING: Path = STEP153_DIR / "gobnilp-modelstring.txt"
+STEP153_HC_MODELSTRING: Path = STEP153_DIR / "hc-modelstring.txt"
+# 1.5.4: the four network BICs and the cross-check of three BIC implementations
+STEP154_DIR: Path = PHASE15_DIR / "1.5.4-bic-comparison"
+STEP154_BNLEARN_BY_NODE: Path = STEP154_DIR / "bnlearn-bic-by-node.csv"
+# 1.5.5: CPT types per node on the two structures, side by side
+STEP155_DIR: Path = PHASE15_DIR / "1.5.5-cpt-type-diff"
+STEP155_DIFF: Path = STEP155_DIR / "cpt-type-diff.csv"
 
 # ---- published reference tables (data/reference/README.md) ----
 KYBERNETIKA_TABLE2: Path = DATA_REFERENCE / "kybernetika-table2.csv"  # Vomlel 2026, Table 2

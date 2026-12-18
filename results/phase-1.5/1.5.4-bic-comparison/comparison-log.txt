@@ -1,0 +1,16 @@
+structure                           gobnilp            hc
+table_only_bic_python         -64837.738627 -64907.534259
+table_only_bic_bnlearn        -64837.738627 -64907.534259
+table_only_bic_scoring2a      -64837.738627 -64907.534260
+families_missing_in_scoring2a             0             0
+two_stage_bic                 -64249.309655 -64385.772999
+two_stage_gain                   588.428972    521.761260
+max_abs_diff_bnlearn            6.82121e-13   4.54747e-13
+max_abs_diff_scoring2a          4.92136e-07   4.92136e-07
+
+GOBNILP objective (log): -64837.738627
+
+Table-only: GOBNILP - hc = 69.795631
+Two-stage:  GOBNILP - hc = 136.463344
+Wrote results/phase-1.5/1.5.4-bic-comparison/bic-comparison.csv and results/phase-1.5/1.5.4-bic-comparison/bic-crosscheck.csv
+Check passed: table-only BIC of GOBNILP >= hc

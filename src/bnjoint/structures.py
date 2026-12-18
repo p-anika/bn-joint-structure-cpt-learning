@@ -7,9 +7,11 @@ Inputs:
     column = child, 1 = arc, first column = the row names.
   - a reference table typed in from a paper, e.g. `data/reference/kybernetika-table2.csv`
     (columns variable, n_parents, parents separated by ";", cpt_type).
-Output: Python dicts {child: [parents]} and a node-by-node comparison DataFrame.
+Output: Python dicts {child: [parents]}, node-by-node comparison DataFrames, and bnlearn
+"model strings" (a one-line text form of a network, e.g. `[a4][a3|a4]`).
 Used by: `scripts/fit_cpt_types.py --structure hc` and `scripts/compare_with_table2.py`
-(step 1.5.2). Walkthrough: docs/code-guide/cpt-scoring.md.
+(step 1.5.2), `scripts/export_model_strings.py` (step 1.5.3) and `scripts/diff_cpt_types.py`
+(step 1.5.5). Walkthroughs: docs/code-guide/cpt-scoring.md, docs/code-guide/structure-comparison.md.
 
 (Parent sets from a GOBNILP log are read by `bnjoint.gobnilp_io` instead.)
 """
@@ -97,6 +99,82 @@ def compare_with_reference(
                 "type_ours": row.winner,
                 "type_ref": ref_type,
                 "same_type": row.winner == ref_type,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def to_bnlearn_modelstring(parents_by_var: dict[str, list[str]], varnames: list[str]) -> str:
+    """Write a structure as a bnlearn model string, which R's `model2network()` reads.
+
+    Format: one block per node, `[node]` for a node without parents and
+    `[node|parent1:parent2]` otherwise (`|` is read "given", `:` separates parents). Nodes are
+    written in the order of `varnames`, parents in the order given; bnlearn ignores both orders.
+
+    Args:
+        parents_by_var: {child: [parents]}, e.g. from `gobnilp_io.parse_parent_sets`.
+        varnames: all variables; each must be a key of `parents_by_var`.
+
+    Raises:
+        ValueError: if a variable has no entry in `parents_by_var`.
+
+    Example:
+        >>> to_bnlearn_modelstring({"a3": ["a4"], "a4": []}, ["a3", "a4"])
+        '[a3|a4][a4]'
+    """
+    missing = [v for v in varnames if v not in parents_by_var]
+    if missing:
+        raise ValueError(f"no parent set given for: {missing}")
+    blocks = []
+    for v in varnames:
+        parents = parents_by_var[v]
+        blocks.append(f"[{v}|{':'.join(parents)}]" if parents else f"[{v}]")
+    return "".join(blocks)
+
+
+def diff_cpt_types(
+    a: pd.DataFrame, b: pd.DataFrame, labels: tuple[str, str] = ("gob", "hc")
+) -> pd.DataFrame:
+    """Put two per-node CPT-type results side by side (step 1.5.5).
+
+    Args:
+        a, b: outputs of `cpt_scores.fit_cpt_types` for two structures (columns variable,
+            parents ";"-separated, winner). Both must cover the same variables.
+        labels: suffixes for the column names, e.g. ("gob", "hc") gives parents_gob, type_hc.
+
+    Returns:
+        DataFrame in the row order of `a` with columns variable, parents_<A>, parents_<B>,
+        type_<A>, type_<B>, same_parents, same_type. The two flags are "yes"/"no"; parent sets
+        are compared as SETS (a;b equals b;a).
+
+    Raises:
+        ValueError: if `a` and `b` do not have the same variables.
+
+    Example:
+        >>> diff_cpt_types(gob_summary, hc_summary).loc[2]   # doctest: +SKIP
+        variable a3, parents_gob a4, parents_hc "", type_gob STD, type_hc STD,
+        same_parents no, same_type yes
+    """
+    la, lb = labels
+    if set(a["variable"]) != set(b["variable"]):
+        raise ValueError("the two results do not have the same variables")
+    b_by_var = b.set_index("variable")  # look rows of b up by variable name
+
+    def as_set(cell: str) -> set[str]:
+        return {p for p in cell.split(";") if p}  # "" (no parents) -> empty set
+
+    rows = []
+    for row in a.itertuples(index=False):
+        other = b_by_var.loc[row.variable]
+        rows.append(
+            {
+                "variable": row.variable,
+                f"parents_{la}": row.parents,
+                f"parents_{lb}": other["parents"],
+                f"type_{la}": row.winner,
+                f"type_{lb}": other["winner"],
+                "same_parents": "yes" if as_set(row.parents) == as_set(other["parents"]) else "no",
+                "same_type": "yes" if row.winner == other["winner"] else "no",
             }
         )
     return pd.DataFrame(rows)

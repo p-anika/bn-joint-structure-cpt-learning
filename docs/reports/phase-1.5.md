@@ -1,14 +1,15 @@
 # Phase 1.5 report: checking the baseline
 
-**Summary for Jirka.** We verified that our data is exactly the paper's data and that the whole
-Phase 1 pipeline reproduces byte for byte from it. With a 1e-6 tie rule for the CPT-type choice,
-the exact GOBNILP structure gets 16 standard / 24 MLR / 4 OLR tables, and all MLR/OLR fits
-converge. On the bnlearn hill-climbing structure, whose parent sets equal Table 2's, our code
-reproduces the published CPT types on all 44 nodes (19/22/3). So our fitting matches yours, and
-the remaining differences come from the structure.
+**Summary for Jirka.** We verified our data and pipeline, and our CPT-type fitting reproduces
+your Table 2 exactly (19/22/3 on the hill-climbing structure); on the exact GOBNILP structure it
+gives 16/24/4. The exact structure beats hill-climbing by 69.80 in table-only BIC
+(−64837.74 vs −64907.53) and by 136.46 in two-stage BIC (−64249.31 vs −64385.77), and the two
+CPDAGs differ substantially (SHD 38; no reversed edge is a mere equivalent reversal). CPT types
+differ on 9 nodes, all of them nodes whose parent sets differ, so every type difference comes
+from the structure.
 
-Status: steps 1.5.0–1.5.2 done (2026-11-15/16); 1.5.3–1.5.7 to come. Decisions: entries 12–15,
-45 and 55–62 in `docs/decision-log.md`. Runs: `docs/experiment-log.md`. Repository work done in
+Status: steps 1.5.0–1.5.5 done (2026-11-15/16); 1.5.6–1.5.7 to come. Decisions: entries 12–15,
+45, 55–62 and 69–73 in `docs/decision-log.md`. Runs: `docs/experiment-log.md`. Repository work done in
 the same phase (moves, package, Makefile): [infrastructure.md](infrastructure.md).
 
 ## 1.5.0 Data and reproducibility
@@ -112,6 +113,149 @@ on the hc structure (STD beats OLR by 0.168) and a12 (MLR beats OLR by 0.332, bo
 On every 1-parent node of the GOBNILP structure the margin is at least 1.01 (a29). Any tolerance
 between about 1e-12 and 0.1 gives the same winners.
 
+## 1.5.3: CPDAG comparison
+
+**Goal:** compare the GOBNILP and hc structures as equivalence classes (CPDAGs), so that arrows
+which are only reversed within a Markov equivalence class do not count as differences
+([explainer](../explainers/markov-equivalence-and-cpdags.md)). Report `shd()`, `hamming()`,
+`compare()`, a per-edge classification and a figure.
+
+**What was done.** `scripts/export_model_strings.py` writes both structures as bnlearn model
+strings; `R/compare_structures.R` builds them with `model2network()`, computes `cpdag()`,
+the metrics, the edge table and the figure (decisions 69, 71, 73;
+[code guide](../code-guide/structure-comparison.md)). Tests first: R unit tests on tiny
+networks with known answers (`R/tests/test_compare_structures.R`), run by `make test`.
+
+**Cross-checks (both pass, every run).** The DAG built from the GOBNILP log equals GOBNILP's own
+`results/phase-1/adjmat.txt`, and bnlearn's `cpdag()` of it equals the CPDAG GOBNILP wrote itself
+(`pdagadjmat.txt`), two independent implementations.
+
+**Results** (`results/phase-1.5/1.5.3-cpdag-comparison/`, `structure-metrics.csv`,
+`cpdag-diff.csv`, `comparison-log.txt`):
+
+| | GOBNILP | hc |
+|---|---|---|
+| Arcs in the DAG | 69 | 66 |
+| CPDAG: compelled (directed) / undirected | 66 / 3 | 59 / 7 |
+| v-structures | 19 | 14 |
+
+| Metric (bnlearn) | Value | Meaning |
+|---|---|---|
+| `shd()` (on CPDAGs, the default) | **38** | edges marked differently in the two CPDAGs |
+| `shd(..., cpdag = FALSE)` (on DAGs) | 32 | = 17 skeleton differences + 15 reversals |
+| `hamming()` (skeletons) | 17 | 10 edges only in GOBNILP + 7 only in hc |
+| `compare(GOBNILP, hc)` on DAGs: tp / fp / fn | 44 / 22 / 25 | fp = in hc only, fn = in GOBNILP only (reversals count in both) |
+| `compare()` on CPDAGs: tp / fp / fn | 38 / 28 / 31 | |
+
+Edge classification (76 pairs of nodes joined in either DAG):
+
+| Status | Edges | |
+|---|---|---|
+| same direction | 44 | 6 of them are compelled in one CPDAG and undirected in the other (a4–a9, a15–a29, a15–d11, a27–d7, d7–d12, d12–d13) |
+| reversed but equivalent (undirected in both CPDAGs) | **0** | |
+| reversed and compelled | **15** | compelled in both CPDAGs, in opposite directions: 11 (a1–a19, a7–a11, a14–a22, a17–a21, a17–d10, a18–a28, a26–a27, a27–d11, d1–d3, d3–d5, d8–d10); only in GOBNILP's: 3 (a1–a4, a1–a27, a3–a4); only in hc's: 1 (a18–d11) |
+| only in GOBNILP | 10 | a9→a2, a23→a2, a20→a4, d3→a11, a18→a26, a18→d8, a26→a19, a28→a21, a26→a22, d11→d1 |
+| only in hc | 7 | a4→a2, a18→a2, a4→a28, a25→a14, a19→a15, a27→a18, a28→d8 |
+
+Checks of consistency: 44 + 15 = 59 shared edges; 59 + 10 = 69 and 59 + 7 = 66 arcs;
+SHD 38 = 17 + 15 + 6.
+
+Figure: `figures/cpdag-comparison.png` (and `.pdf`): the two CPDAGs side by side with the same
+node positions; grey = same, orange = reversed and compelled, dashed green = only in this
+model; an arrowhead means compelled, a plain line undirected.
+
+![CPDAG comparison](../../results/phase-1.5/1.5.3-cpdag-comparison/figures/cpdag-comparison.png)
+
+**What it means.** Every one of the 32 DAG-level differences is also a CPDAG-level difference:
+none of the reversals can be explained away as Markov equivalence. In 11 of the 15 reversals the
+two models make opposite, compelled claims. The a3–a4 reversal, which looked like the textbook
+case of an equivalent reversal, is not one: a4 → a3 is compelled in GOBNILP by the v-structure
+a1 → a4 ← a20, whose arc a20 → a4 exists only in GOBNILP; hc's class allows either direction
+([worked example](../explainers/markov-equivalence-and-cpdags.md#3-worked-example-with-our-data-the-edge-between-a3-and-a4)).
+
+**Hand-check** (done by Anika, 2026-12-17), by reasoning about the graph rather than from the
+code's output. In the GOBNILP DAG, a4's parents are a1 and a20, which are not adjacent, so
+a1 → a4 ← a20 is a v-structure. Meek rule 1 (if a → b, b – c is undirected, and a and c are not
+adjacent, then orient b → c) then forces a4 → a3. In the hc DAG, no v-structure points into
+a3 or a4, so a3 → a4 stays undirected. This matches the `compelled_in` column of
+`cpdag-diff.csv` for a3–a4.
+
+## 1.5.4: BIC comparison
+
+**Goal:** four numbers (table-only and two-stage BIC for GOBNILP and hc); cross-check the
+table-only BIC with bnlearn `score()` and our Python code; check that GOBNILP's table-only BIC
+is at least hc's ([BIC explainer](../explainers/bic.md)).
+
+**What was done.** `R/score_bnlearn_bic.R` (bnlearn `score(type = "bic", by.node = TRUE)`),
+`bnjoint.network_scores` and `scripts/compare_bic.py`, with tests first
+(`tests/test_network_scores.py`). Table-only = sum of the STD BICs; two-stage = sum of each
+node's winning BIC from the 1.5.1/1.5.2 CSVs (decision 70). As a third, independent
+implementation, scoring2a's BIC of every family was looked up in the score file GOBNILP searched.
+
+**Results** (`results/phase-1.5/1.5.4-bic-comparison/bic-comparison.csv`, `bic-crosscheck.csv`,
+`comparison-log.txt`):
+
+| Structure | Table-only BIC | Two-stage BIC | Two-stage gain |
+|---|---|---|---|
+| GOBNILP (exact) | **−64837.738627** | **−64249.309655** | 588.43 |
+| hc (paper's structure) | **−64907.534259** | **−64385.772999** | 521.76 |
+| GOBNILP − hc | **69.80** | **136.46** | |
+
+- **Check passed:** table-only BIC of GOBNILP ≥ hc's (by 69.795631).
+- **Cross-check, per family (88 families):** Python vs bnlearn: largest difference 6.8e-13
+  (rounding). Python vs scoring2a: largest 4.9e-7, which is scoring2a printing 6 decimals. The
+  totals: bnlearn equals Python to 1e-11; scoring2a's sum differs by 2.3e-7 (GOBNILP) and
+  1.3e-6 (hc), its 6-decimal rounding added up over 44 families. The GOBNILP total also
+  equals GOBNILP's reported objective −64837.738627. So there is no difference to explain: the three programs use the same BIC
+  (log-likelihood − (log N / 2) × (r − 1) r^n, natural log, all parent configurations counted).
+- All 44 hc families are in scoring2a's score file, i.e. none was removed by scoring2a's pruning.
+- The two-stage values for GOBNILP equal the Phase 1 report's −64249.31.
+
+**Comparison with the paper.** None is made. The paper's Figure 4 values (about −58,500 to
+−59,000) come from 10-fold cross-validation (Jirka, Sep 28; decision 20), so each fit uses
+about 90 % of the rows and the numbers measure something different from our full-data BIC.
+They are not comparable, and we do not force a comparison.
+
+## 1.5.5: CPT-type differences
+
+**Goal:** list per node the parents and CPT type in each structure, and answer: do CPT-type
+differences happen only where parent sets differ?
+
+**What was done.** `bnjoint.structures.diff_cpt_types` and `scripts/diff_cpt_types.py`
+(tests first, `tests/test_structures.py`), joining the 1.5.1 and 1.5.2 CSVs.
+
+**Results** (`results/phase-1.5/1.5.5-cpt-type-diff/cpt-type-diff.csv`, `diff-log.txt`):
+
+| | same type | different type | total |
+|---|---|---|---|
+| same parent set | 22 | **0** | 22 |
+| different parent set | 13 | **9** | 22 |
+
+The 9 nodes with different types:
+
+| Node | Parents GOBNILP | Parents hc | Type GOBNILP | Type hc |
+|---|---|---|---|---|
+| a1 | a19, a27 | a4 | MLR | STD |
+| a4 | a1, a20 | a3 | MLR | STD |
+| a7 | a11, a19 | a19 | MLR | STD |
+| a15 | d11 | a19, d11 | STD | MLR |
+| a18 | d11 | a27, a28 | STD | MLR |
+| a27 | a26, d11 | a1 | MLR | STD |
+| d5 | d3, d11 | d11 | MLR | STD |
+| d10 | a17 | d8 | OLR | STD |
+| d11 | (none) | a18, a27 | STD | MLR |
+
+**Answer: yes.** CPT types differ only where parent sets differ (9 of the 22 such nodes); on
+the 22 nodes with the same parent set the type is always the same, and all three BICs are
+bit-identical, as they must be (same family, same data, deterministic fit). Within the 22 nodes
+with different parents, what matters is mostly the **number** of parents: 8 of the 10 nodes
+whose parent count changes between ≤ 1 and 2 also change type, always STD (≤ 1 parent) ↔ MLR
+(2 parents); the two exceptions are a3 (1 vs 0 parents, STD both) and d8 (2 vs 1, OLR both).
+Of the 12 nodes with a different parent set of the same size, only d10 changes type (OLR with
+parent a17, STD with parent d8). This follows from the pattern of
+[step 1.5.1](#151-gobnilp-structure): with ≤ 1 parent STD and MLR are the same model (a tie,
+given to STD), and with 2 parents STD's 18 parameters never pay off on this data.
+
 ## What we tried that didn't work
 
 - **Keeping the old regression test** (1.5.1). It required the new CSV to be byte-identical to
@@ -123,12 +267,27 @@ between about 1e-12 and 0.1 gives the same winners.
   reported GOBNILP log. They are read without being prerequisites (decision 60).
 - **Checking the "17 standard CPTs" sentence by machine.** No PDF text tool is installed; Anika
   checked it by hand.
+- **Indexing the R matrices in bnlearn's node order** (1.5.3). bnlearn sorts nodes
+  alphabetically (a1, a10, a11, …); GOBNILP's `adjmat.txt` is in data order (a1, a2, …). The
+  first run therefore failed its cross-check against GOBNILP's own files (the script stopped, as
+  designed). Fixed by indexing every matrix by name in the order of the variable-names file.
+- **Loading igraph with `library()`** (1.5.3). igraph's own `compare()` hid bnlearn's, and
+  `compare()` failed with an R error. igraph functions are now called as `igraph::…`.
+- **bnlearn's `graphviz.compare()` for the figure** (1.5.3). It needs the Bioconductor package
+  Rgraphviz, which is not installed; the figure is drawn with igraph instead (decision 73).
 - **Reconstructing Jirka's R conversion from its description** (1.5.0). Replaced by his verbatim
   code from the Aug 5 email, which reproduces `BN-data.csv` byte for byte (decision 45).
 
 ## Surprises
 
-- None in the numbers: every expected result came out exactly.
+- **No reversed edge is an equivalent reversal** (1.5.3). The research plan expected that some
+  reversals, such as a3/a4, might "not be a real difference". On this data none is: every one of
+  the 15 reversals is compelled in at least one CPDAG. The a3–a4 reversal is compelled only on
+  GOBNILP's side, because of a v-structure created by an arc (a20 → a4) that only GOBNILP has.
+- **The exact structure's advantage doubles after the CPT-type stage** (1.5.4): 69.80 in
+  table-only BIC, 136.46 in two-stage BIC. Nothing guarantees this: GOBNILP optimizes only the
+  table-only score. It is a first hint that a better STD structure also gives the logistic CPTs
+  more to work with; joint learning (Phase 2) will test it properly.
 - In the hc structure the arc between a3 and a4 points the other way (a3 is the root, a4 | a3),
   so the hand-check family a3 | a4 exists only in the GOBNILP structure.
 - Jirka's files have Windows (CRLF) line endings. No number is affected (pandas and R read them;
@@ -140,6 +299,15 @@ between about 1e-12 and 0.1 gives the same winners.
 No number reported in this phase has changed.
 
 ## Open questions
+
+- **Markov equivalence with mixed CPT types (for Phase 2).** Equivalent DAGs have equal BIC with
+  standard tables, but not necessarily once MLR/OLR are allowed, because the CPT type depends
+  on which variables are parents. So in joint learning, reversing an "undirected" CPDAG edge
+  may change the score, and CPDAGs of joint structures need care when compared. Not checked
+  yet; worth asking Jirka whether the IJAR 2023 work met this.
+- **Which SHD to quote to Jirka.** bnlearn's default (on CPDAGs) is 38; on the DAGs it is 32. We
+  propose 38, the standard definition ([tsamardinos2006](../references.md#tsamardinos2006), as cited by bnlearn), with the
+  edge table for detail.
 
 - **For Jirka (Email #3): OLR parent coding.** Our OLR uses the parents' raw values −1/0/1 with
   one slope each (decision 8). The exact Table 2 match supports this, and so does the paper's
@@ -155,9 +323,22 @@ No number reported in this phase has changed.
 
 ## Riskiest assumptions in the code
 
+Steps 1.5.1–1.5.2:
+
 1. **OLR parent coding** (above).
 2. **The absolute 1e-6 tolerance** (above): a non-converged MLR could fall just outside 1e-6
    below STD. It would then lose correctly, but the flag must be watched.
 3. **statsmodels' convergence flag is trusted as is.** For BFGS (OLR) it means the gradient norm
    fell below statsmodels' default threshold within the default iteration limit; we do not
    re-check the gradient ourselves.
+
+Steps 1.5.3–1.5.5:
+
+4. **bnlearn's `cpdag()` is correct.** Mitigated: it equals GOBNILP's independent CPDAG for
+   the GOBNILP structure on every run. For the hc structure there is no second implementation.
+5. **The meaning of "reversed and compelled".** We count an edge as compelled if *at least
+   one* CPDAG fixes its direction (decision 69), so 4 of the 15 are compelled on one side only;
+   the column `compelled_in` keeps them apart. A stricter reading ("compelled in both") would
+   give 11.
+6. **Two-stage BIC = sum of the tie-rule winners.** A tied winner is within 1e-6 of the best,
+   so this differs from "sum of the best BIC per node" by at most 44 × 1e-6.

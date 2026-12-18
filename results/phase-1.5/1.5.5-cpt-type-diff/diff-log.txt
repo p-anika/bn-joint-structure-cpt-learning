@@ -1,0 +1,19 @@
+same_type     no  yes  All
+same_parents              
+no             9   13   22
+yes            0   22   22
+All            9   35   44
+
+Nodes whose CPT type differs:
+variable parents_gob parents_hc type_gob type_hc same_parents same_type
+      a1     a19;a27         a4      MLR     STD           no        no
+      a4      a1;a20         a3      MLR     STD           no        no
+      a7     a11;a19        a19      MLR     STD           no        no
+     a15         d11    a19;d11      STD     MLR           no        no
+     a18         d11    a27;a28      STD     MLR           no        no
+     a27     a26;d11         a1      MLR     STD           no        no
+      d5      d3;d11        d11      MLR     STD           no        no
+     d10         a17         d8      OLR     STD           no        no
+     d11                a18;a27      STD     MLR           no        no
+
+Wrote results/phase-1.5/1.5.5-cpt-type-diff/cpt-type-diff.csv

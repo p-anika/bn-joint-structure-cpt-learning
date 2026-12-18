@@ -1,4 +1,5 @@
-"""Regression tests for the CPT-type results (Phase 1 and steps 1.5.1, 1.5.2).
+"""Regression tests for the CPT-type results (Phase 1 and steps 1.5.1, 1.5.2) and for the
+comparisons of steps 1.5.3 (model strings), 1.5.4 (the four BICs) and 1.5.5 (type diff).
 
 Three questions, each answered by comparing with a saved, reported file:
 
@@ -10,6 +11,8 @@ Three questions, each answered by comparing with a saved, reported file:
    rounding noise (~1e-13) into STD: 10/30/4 becomes 16/24/4 (STD/MLR/OLR).
 3. Does the code still produce the saved step-1.5.1 and step-1.5.2 CSVs byte for byte, and
    does the hc result match Table 2 of the paper (19/22/3, same type on every node)?
+4. Do steps 1.5.3-1.5.5 still give the reported numbers? (The R part of 1.5.3 is checked by
+   tests/test_compare_structures_r.py.)
 
 If a test fails, a code change altered a number: stop and investigate, never edit the CSVs.
 Takes about 30-40 seconds (about 175 logistic-regression fits).
@@ -117,3 +120,49 @@ def test_hc_output_file_reproduced(hc_summary, tmp_path) -> None:
     out = tmp_path / "cpt.csv"
     hc_summary.to_csv(out, index=False)
     assert out.read_bytes() == config.STEP152_CPT_SUMMARY.read_bytes()
+
+
+# ---------------------------------------------------------------- steps 1.5.3 - 1.5.5
+def test_model_strings_reproduced(data) -> None:
+    """Step 1.5.3: the model strings R reads are exactly what the package writes now."""
+    _, varnames = data
+    gob = parse_parent_sets(config.PHASE1_GOBNILP_LOG.read_text(), varnames)
+    hc = st.read_adjacency_csv(config.PHASE1_HC_DAG_CSV, varnames)
+    for parents, path in [
+        (gob, config.STEP153_GOBNILP_MODELSTRING),
+        (hc, config.STEP153_HC_MODELSTRING),
+    ]:
+        assert st.to_bnlearn_modelstring(parents, varnames) + "\n" == path.read_text()
+
+
+def test_four_bics(gobnilp_summary, hc_summary) -> None:
+    """Step 1.5.4: the four network BICs (docs/reports/phase-1.5.md, section 1.5.4), and
+    table-only GOBNILP >= table-only hc (GOBNILP is optimal for standard tables)."""
+    from bnjoint.network_scores import table_only_bic, two_stage_bic
+
+    assert table_only_bic(gobnilp_summary) == pytest.approx(-64837.738627, abs=1e-6)
+    assert table_only_bic(hc_summary) == pytest.approx(-64907.534259, abs=1e-6)
+    assert two_stage_bic(gobnilp_summary) == pytest.approx(-64249.309655, abs=1e-6)
+    assert two_stage_bic(hc_summary) == pytest.approx(-64385.772999, abs=1e-6)
+    assert table_only_bic(gobnilp_summary) >= table_only_bic(hc_summary)
+
+
+def test_bnlearn_agrees_with_python(gobnilp_summary, hc_summary) -> None:
+    """Step 1.5.4: bnlearn's per-node table-only BIC (saved CSV) equals our bic_std to 1e-9."""
+    bnl = pd.read_csv(config.STEP154_BNLEARN_BY_NODE, float_precision="round_trip")
+    assert bnl["variable"].tolist() == gobnilp_summary["variable"].tolist()
+    assert (bnl["bic_gobnilp"] - gobnilp_summary["bic_std"]).abs().max() < 1e-9
+    assert (bnl["bic_hc"] - hc_summary["bic_std"]).abs().max() < 1e-9
+
+
+def test_cpt_type_diff_reproduced(gobnilp_summary, hc_summary, tmp_path) -> None:
+    """Step 1.5.5: the saved diff is reproduced byte for byte; types differ only where parent
+    sets differ (9 nodes), never where they are the same (22 nodes)."""
+    diff = st.diff_cpt_types(gobnilp_summary, hc_summary, labels=("gob", "hc"))
+    out = tmp_path / "diff.csv"
+    diff.to_csv(out, index=False)
+    assert out.read_bytes() == config.STEP155_DIFF.read_bytes()
+    same_parents = diff["same_parents"] == "yes"
+    assert same_parents.sum() == 22
+    assert (diff.loc[same_parents, "same_type"] == "yes").all()
+    assert (diff["same_type"] == "no").sum() == 9

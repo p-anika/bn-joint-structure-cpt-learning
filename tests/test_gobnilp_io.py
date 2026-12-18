@@ -6,7 +6,7 @@ The sample lines are copied from `results/phase-1/gobnilp-std-run.log`.
 import pytest
 
 from bnjoint import config
-from bnjoint.gobnilp_io import parse_parent_sets
+from bnjoint.gobnilp_io import parse_objective, parse_parent_sets, read_bnsl_scores
 
 SAMPLE_LOG = """\
 objective value:                        -64837.738627
@@ -47,3 +47,56 @@ def test_gobnilp_log_has_69_arcs() -> None:
     parents = parse_parent_sets(text, varnames)
     assert len(parents) == 44
     assert sum(len(p) for p in parents.values()) == 69
+
+
+# ---------------------------------------------------------------- .bnsl score files (1.5.4)
+SAMPLE_BNSL = """\
+x y z
+SCORES START
+3
+0 2
+-10.5 1 2
+-12.25 0
+1 1
+-7.0 0
+2 2
+-3.5 2 0 1
+-4.0 0
+"""
+
+
+def test_read_bnsl_scores() -> None:
+    """Variable indices in the file start at 0; parent sets become frozensets of names."""
+    scores = read_bnsl_scores(SAMPLE_BNSL, ["x", "y", "z"])
+    assert scores == {
+        ("x", frozenset({"z"})): -10.5,
+        ("x", frozenset()): -12.25,
+        ("y", frozenset()): -7.0,
+        ("z", frozenset({"x", "y"})): -3.5,
+        ("z", frozenset()): -4.0,
+    }
+
+
+def test_read_bnsl_scores_checks_names_line() -> None:
+    with pytest.raises(ValueError):
+        read_bnsl_scores(SAMPLE_BNSL, ["x", "y", "w"])
+
+
+def test_gobnilp_families_are_in_the_score_file() -> None:
+    """Every family GOBNILP chose has a scoring2a score, equal to the obj value in the log."""
+    varnames = config.VARNAMES_FILE.read_text().split()
+    log = config.PHASE1_GOBNILP_LOG.read_text()
+    parents = parse_parent_sets(log, varnames)
+    scores = read_bnsl_scores(config.BNSL_FILE.read_text(), varnames)
+    assert scores[("a3", frozenset({"a4"}))] == -1142.508309
+    total = sum(scores[(v, frozenset(p))] for v, p in parents.items())
+    assert total == pytest.approx(-64837.738627, abs=1e-5)
+
+
+def test_parse_objective() -> None:
+    assert parse_objective(SAMPLE_LOG) == -64837.738627
+
+
+def test_parse_objective_missing_raises() -> None:
+    with pytest.raises(ValueError):
+        parse_objective("a3:-{a4}  1 (obj:-1)")

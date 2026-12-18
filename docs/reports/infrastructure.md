@@ -88,6 +88,15 @@ New: `docs/glossary.md`, `docs/theory/one-parent-mlr-equals-std.md`, four readin
 with a heading per entry (no entry changed or removed). `make -B phase-1.5` after the renames:
 both CSVs byte-identical, only the paths printed in the logs changed.
 
+## Steps 1.5.3–1.5.5 code and tests (2026-11-16)
+
+New: `R/compare_structures.R`, `R/score_bnlearn_bic.R`, `scripts/export_model_strings.py`,
+`compare_bic.py`, `diff_cpt_types.py`, module `bnjoint.network_scores`, and Make rules for the
+three steps under `make phase-1.5` (decision 71). R code now has tests too: a base-R test
+script in `R/tests/`, run from pytest so `make test` covers both languages (decision 72). The
+figure uses igraph, recorded in `setup.md` (decision 73). New guide:
+[`code-guide/structure-comparison.md`](../code-guide/structure-comparison.md).
+
 ## What we tried that didn't work
 
 - **GOBNILP inside the repository** (`src/gobnilp/`): git stored it as a broken "submodule"

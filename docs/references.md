@@ -96,6 +96,38 @@ Intelligence Research* 58, 2017, pp. 185–229.
   volume, pages, year; confirmed by Anika 2026-11-16). The DOI is deliberately left out (not
   given there, not checked).
 
+### koller2009
+
+Daphne Koller, Nir Friedman. *Probabilistic Graphical Models: Principles and Techniques.* MIT
+Press, 2009.
+
+- **Use here:** background on Bayesian networks, Markov equivalence and CPDAGs (chapter 3; the
+  research plan points to its section 3.4). Cited in the
+  [CPDAG explainer](explainers/markov-equivalence-and-cpdags.md).
+- **Verified from:** the reference list of bnlearn's `cpdag()` help page (authors, title,
+  publisher, year). **Unverified:** chapter and section numbers; no copy in `papers/`.
+
+### andersson1997
+
+Steen A. Andersson, David Madigan, Michael D. Perlman. A characterization of Markov
+equivalence classes for acyclic digraphs. *The Annals of Statistics* 25(2), 1997, pp. 505–541.
+
+- **Use here:** the CPDAG ("essential graph") as the representation of an equivalence class
+  (step 1.5.3).
+- **Verified from:** the reference list of bnlearn's `cpdag()` help page. **Unverified:** the
+  paper itself (no copy in `papers/`), and its DOI.
+
+### tsamardinos2006
+
+Ioannis Tsamardinos, Laura E. Brown, Constantin F. Aliferis. The max-min hill-climbing Bayesian
+network structure learning algorithm. *Machine Learning* 65(1), 2006, pp. 31–78.
+
+- **Use here:** the definition of the structural Hamming distance (SHD) on CPDAGs, as
+  implemented by bnlearn's `shd()` (step 1.5.3).
+- **Verified from:** the reference list of bnlearn's `shd()` help page, which states that SHD
+  "as defined in the reference, is defined on CPDAGs". **Unverified:** the paper itself and its
+  DOI.
+
 ## Software
 
 ### gobnilp
@@ -118,8 +150,9 @@ Marco Scutari. Learning Bayesian networks with the bnlearn R package. *Journal o
 Software* 35(3), 2010, pp. 1–22. DOI
 [10.18637/jss.v035.i03](https://doi.org/10.18637/jss.v035.i03).
 
-- **Use here:** bnlearn's hill-climbing `hc()` (how the Kybernetika structure was learned), and
-  later CPDAG comparison (step 1.5.3). Version: see [`setup.md`](setup.md).
+- **Use here:** bnlearn's hill-climbing `hc()` (how the Kybernetika structure was learned), the
+  CPDAG comparison (`cpdag()`, `shd()`, `hamming()`, `compare()`; step 1.5.3) and the
+  table-only BIC (`score()`; step 1.5.4). Version: see [`setup.md`](setup.md).
 - **Verified from:** `citation("bnlearn")` in R, which names this as the paper to cite "for
   general use of bnlearn".
 

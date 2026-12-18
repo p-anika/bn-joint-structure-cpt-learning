@@ -63,3 +63,29 @@ To validate the CPT-type fitting, we applied it to the structure learned by bnle
 ([vomlel2026](../references.md#vomlel2026), Table 2) for all 44 nodes. The same fitting and
 selection procedure as above was used, unchanged, and its choice of CPT type per node was
 compared with Table 2.
+
+## Comparison of the exact and hill-climbing structures [1.5.3–1.5.5]
+
+The exact structure (GOBNILP) and the hill-climbing structure (bnlearn `hc`) were compared as
+Markov equivalence classes. For each network the completed partially directed acyclic graph
+(CPDAG; [andersson1997](../references.md#andersson1997)) was computed with bnlearn's `cpdag()`;
+for the exact structure it was confirmed to coincide with the CPDAG written by GOBNILP itself.
+We report the structural Hamming distance between the CPDAGs (bnlearn `shd()`;
+[tsamardinos2006](../references.md#tsamardinos2006)), the Hamming distance between the
+skeletons (`hamming()`), and the arcs shared and not shared (`compare()`). Every pair of
+variables adjacent in at least one network was classified as having the same orientation in
+both DAGs, an opposite orientation that is undirected in both CPDAGs (a difference within the
+equivalence class only), an opposite orientation compelled in at least one CPDAG, or an
+adjacency present in only one network.
+
+Each network was scored on all 1661 records with the BIC under two parameterizations: with a
+general table at every node (table-only), and with the CPT type chosen per node by the
+two-stage procedure (two-stage); network scores are sums of the local scores of the families.
+The table-only local scores were computed independently by our implementation, by bnlearn
+(`score(type = "bic")`) and by scoring2a, and compared family by family. The scores in Figure 4
+of [vomlel2026](../references.md#vomlel2026) were obtained by 10-fold cross-validation and were
+therefore not used for comparison. Finally, the CPT types chosen on the two structures were
+compared node by node together with the nodes' parent sets.
+
+Software for these steps: R with bnlearn and igraph (figure); versions in `docs/setup.md`.
+

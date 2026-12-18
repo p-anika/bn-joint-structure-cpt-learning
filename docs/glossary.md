@@ -18,24 +18,34 @@ probability distribution.
 ### BIC
 *Bayesian Information Criterion.* Score = [log-likelihood](#log-likelihood) − (log N / 2) × [free parameters](#free-parameter);
 higher is better (paper eq. 7/9). Rewards fit, penalizes complexity
-([explainer](explainers/cpt-types.md)).
+([explainer](explainers/bic.md)).
 
 ### `.bnsl` file
 GOBNILP's input: [local scores](#local-score) with a header line of variable names and
 `SCORES START` ([setup.md §8](setup.md#8-the-bnsl-header-gobnilp-needs)).
+
+### Compelled arc
+An arc of a [CPDAG](#cpdag) whose direction is the same in every DAG of the
+[equivalence class](#equivalence-class); drawn as an arrow. Other edges are undirected
+([explainer](explainers/markov-equivalence-and-cpdags.md)).
 
 ### Convergence
 An iterative fitting method (used for MLR and OLR) *converged* when it stopped at a maximum
 rather than running out of iterations. Recorded per fit since step 1.5.1 (decision 56).
 
 ### CPDAG
-*completed partially directed acyclic graph.* The graph that represents all DAGs that are [Markov equivalent](#markov-equivalence): arcs whose
-direction the data can't decide are drawn undirected (`pdagadjmat.*`; step 1.5.3).
+*completed partially directed acyclic graph.* One graph for a whole [equivalence class](#equivalence-class): [compelled arcs](#compelled-arc) are
+arrows, all other edges undirected (`pdagadjmat.*`; [explainer](explainers/markov-equivalence-and-cpdags.md)).
 
 ### CPT
 *conditional probability table.* For one variable, the probabilities of its states given each combination of its parents' states.
 Here it can be written three ways: [STD](#std), [MLR](#mlr), [OLR](#olr)
 ([explainer](explainers/cpt-types.md)).
+
+### Cross-validation
+Estimating how well a model does on new data: split the rows into k parts (the paper: 10), fit
+on k − 1 parts, evaluate on the rest, repeat. The paper's Figure 4 numbers come from it, so they
+are not comparable with our full-data BIC ([explainer](explainers/bic.md#5-common-confusions)).
 
 ### Cut-point
 *threshold.* In [OLR](#olr), the numbers that split one continuous score into the ordered child states.
@@ -46,6 +56,10 @@ Here it can be written three ways: [STD](#std), [MLR](#mlr), [OLR](#olr)
 ### Dummy coding
 Replacing a 3-state parent by two 0/1 columns ("is it 0?", "is it +1?"); the third state is the
 [reference state](#reference-state). Used by [MLR](#mlr).
+
+### Equivalence class
+All DAGs that are [Markov equivalent](#markov-equivalence) to a given DAG; drawn as one
+[CPDAG](#cpdag).
 
 ### Exact search
 Structure learning that is guaranteed to find the best-scoring DAG for the given
@@ -67,6 +81,10 @@ running on [SCIP](#scip) ([setup.md §7](setup.md#7-scip-and-gobnilp-exact-struc
 improves the score most, and stops when none does. Fast, but can stop at a local optimum.
 bnlearn's `hc()` is used by the paper.
 
+### Hamming distance (skeleton)
+The number of node pairs joined in one graph's [skeleton](#skeleton) but not the other's
+(bnlearn `hamming()`; directions ignored).
+
 ### Joint learning
 Choosing the structure and each node's CPT type together: every [parent set](#parent-set) is
 scored with the best of the three CPT types before the structure search. This project's
@@ -80,8 +98,14 @@ How probable the data are under a model, on a log scale (always ≤ 0 here). Max
 fitting.
 
 ### Markov equivalence
-Two DAGs are Markov equivalent if they imply the same independences; the data can't tell them
-apart, and they have the same BIC. Represented by a [CPDAG](#cpdag).
+Two DAGs are Markov equivalent if they imply the same independences: same [skeleton](#skeleton)
+and same [v-structures](#v-structure). The data can't tell them apart, and with STD tables they
+have the same BIC. Represented by a [CPDAG](#cpdag)
+([explainer](explainers/markov-equivalence-and-cpdags.md)).
+
+### Model string
+bnlearn's one-line text form of a network, `[child|parent1:parent2]` per node, e.g.
+`[a4][a3|a4]`; read by `model2network()` ([code guide](code-guide/structure-comparison.md)).
 
 ### MLR
 *multinomial logistic regression.* CPT type: log-odds of each child state are a sum of one coefficient per parent state
@@ -115,6 +139,11 @@ A [pruning](#pruning) rule proven never to change the optimum. In this project a
 called safe when a test shows the pruned and unpruned lists give the same GOBNILP optimum
 (CLAUDE.md; [reading notes](reading-notes/README.md)).
 
+### SHD (structural Hamming distance)
+The number of edges marked differently in two graphs (missing in one, or a different
+direction/undirected mark). bnlearn's `shd()` compares the [CPDAGs](#cpdag) by default
+([explainer](explainers/markov-equivalence-and-cpdags.md#5-common-confusions)).
+
 ### SCIP
 The integer-programming solver GOBNILP runs on (with the LP solver SoPlex).
 
@@ -122,14 +151,30 @@ The integer-programming solver GOBNILP runs on (with the LP solver SoPlex).
 C. P. de Campos's program that computes [local BIC scores](#local-score) of candidate parent
 sets with STD tables, with built-in [pruning](#pruning) ([code guide](code-guide/scoring2a.md)).
 
+### Skeleton
+A DAG with the arrow directions ignored: which pairs of nodes are joined.
+
 ### STD
 *standard / general table.* CPT type with a free distribution for every [parent configuration](#parent-configuration):
 (k−1)·k^n parameters ([explainer](explainers/cpt-types.md)).
+
+### Table-only BIC
+The [BIC](#bic) of a network in which every node uses an [STD](#std) table: the sum of the STD
+local scores ([explainer](explainers/bic.md)).
 
 ### Tie rule
 How the CPT type is chosen when BICs are (numerically) equal: within 1e-6 counts as a tie, and
 ties go to STD, then OLR, then MLR (decision 55; [explainer](explainers/one-parent-mlr-equals-std.md)).
 
+### Two-stage BIC
+The [BIC](#bic) of the [two-stage](#two-stage-learning) model: the sum over nodes of the BIC of
+each node's chosen CPT type ([explainer](explainers/bic.md)).
+
 ### Two-stage learning
 The paper's method: learn the structure with STD tables first, then choose each node's CPT type
 on that fixed structure. Our Phase 1 baseline ([report](reports/phase-1.md)).
+
+### V-structure
+Three nodes X → Z ← Y with X and Y not joined (Z is an unshielded *collider*). Two DAGs are
+[Markov equivalent](#markov-equivalence) only if they have the same v-structures
+([explainer](explainers/markov-equivalence-and-cpdags.md)).

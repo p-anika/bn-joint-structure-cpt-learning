@@ -26,7 +26,7 @@ make test-data24     # GOBNILP works: objective value -3411.597651
 | Phase | Command | Output | Report |
 |---|---|---|---|
 | 1: two-stage baseline structures (exact GOBNILP structure, hc comparison) | `make phase-1` (~20 min from scratch; prints `objective value -64837.738627`). Rewrites the reported `results/phase-1/` files, so for a check run it into scratch: `make -B phase-1 PROCESSED=scratch/p OUT=scratch/r` | `results/phase-1/` | [`docs/reports/phase-1.md`](docs/reports/phase-1.md) |
-| 1.5: checking the baseline (data provenance, tie rule, CPT types on the GOBNILP and hc structures, hc vs. the paper's Table 2) | `make phase-1.5` (~10 s; prints 16/24/4 for GOBNILP and 19/22/3 with 44/44 nodes matching Table 2) | `results/phase-1.5/` | [`docs/reports/phase-1.5.md`](docs/reports/phase-1.5.md) |
+| 1.5: checking the baseline (data provenance, tie rule, CPT types on the GOBNILP and hc structures, hc vs. the paper's Table 2, CPDAG / BIC / CPT-type comparison of the two structures) | `make phase-1.5` (~30 s; prints 16/24/4 for GOBNILP, 19/22/3 with 44/44 nodes matching Table 2, `TRUE` for both GOBNILP cross-checks, and `Check passed: table-only BIC of GOBNILP >= hc`). Needs R with bnlearn and igraph | `results/phase-1.5/` | [`docs/reports/phase-1.5.md`](docs/reports/phase-1.5.md) |
 | later phases | added as each phase starts | | `docs/reports/phase-<n>.md` |
 
 `make help` lists all targets. Other checks: `make provenance` (Jirka's R code reproduces

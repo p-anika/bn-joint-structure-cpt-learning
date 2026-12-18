@@ -18,7 +18,7 @@ re-run, it says so.
 | Python packages | pinned in `requirements.txt` (numpy 2.5.1, pandas 3.0.5, scipy 1.18.0, statsmodels 0.14.6, patsy 1.0.2, matplotlib 3.11.1) and `requirements-dev.txt` (pytest 9.2.0, ruff 0.17.5) | `pip freeze` in `.venv` |
 | GNU Make | 4.4.1 | `make --version` |
 | R | 4.5.2 (2025-10-31) | `R --version` |
-| R packages | bnlearn 5.2.1, nnet 7.3.21, MASS 7.3.66, qgraph 1.10.1 | `packageVersion()` |
+| R packages | bnlearn 5.2.1, igraph 2.3.3, nnet 7.3.21, MASS 7.3.66, qgraph 1.10.1 | `packageVersion()` |
 | C/C++ compiler | g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0 | `g++ --version` |
 | SCIP Optimization Suite | 10.0.3 (SCIP 10.0.3, SoPlex 8.0.3) | first lines of `results/phase-1/gobnilp-std-run.log` |
 | GOBNILP | git commit `5441edf` of `bitbucket.org/jamescussens/gobnilp` ("GitHash: unknown" in its own banner), built in `~/tools/gobnilp/` | `git -C ~/tools/gobnilp log -1` |
@@ -95,12 +95,13 @@ they are not pinned.
 Inside R (run `R`, then):
 
 ```r
-install.packages(c("bnlearn", "nnet", "MASS", "qgraph"))
+install.packages(c("bnlearn", "igraph", "nnet", "MASS", "qgraph"))
 library(bnlearn)   # no error = it worked; leave with q() and answer n
 ```
 
-`bnlearn` is used for hill-climbing and CPDAGs. `nnet`/`MASS` contain R versions of MLR/OLR,
-and `qgraph` draws graphs.
+`bnlearn` is used for hill-climbing, CPDAGs and BIC. `igraph` draws the CPDAG comparison figure
+(step 1.5.3). `nnet`/`MASS` contain R versions of MLR/OLR, and `qgraph` draws graphs (neither
+is used by the pipeline yet).
 
 ## 6. scoring2a (local BIC scores)
 

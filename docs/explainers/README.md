@@ -8,11 +8,11 @@ File names carry no numbers: the reading order lives only in this table.
 | Order | Explainer | Status |
 |---|---|---|
 | 1 | Bayesian networks | planned, step 1.5.7 |
-| 2 | BIC | planned, step 1.5.7 |
+| 2 | [BIC: scoring a model by fit minus complexity](bic.md) | written (1.5.4) |
 | 3 | [The three CPT types: STD, MLR, OLR](cpt-types.md) | written (1.5.1) |
 | 4 | [Why one-parent MLR and STD are the same model (and the tie rule)](one-parent-mlr-equals-std.md) | written (1.5.1) |
 | 5 | GOBNILP and exact search | planned, step 1.5.7 |
-| 6 | CPDAGs and Markov equivalence | planned (research plan) |
+| 6 | [Markov equivalence and CPDAGs: when is a reversed arrow a real difference?](markov-equivalence-and-cpdags.md) | written (1.5.3) |
 | 7 | Pruning parent sets | planned (research plan) |
 | 8 | The non-monotone joint score | planned (research plan) |
 | 9 | Our pruning rules | planned (research plan) |

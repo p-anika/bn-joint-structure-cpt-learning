@@ -1,0 +1,73 @@
+GOBNILP DAG from the log equals GOBNILP's adjmat.txt:       TRUE 
+bnlearn cpdag() equals GOBNILP's own CPDAG (pdagadjmat.txt): TRUE 
+
+Structure metrics (GOBNILP = target, hc = current in compare()):
+                        metric value
+              arcs_gobnilp_dag    69
+                   arcs_hc_dag    66
+        directed_gobnilp_cpdag    66
+      undirected_gobnilp_cpdag     3
+             directed_hc_cpdag    59
+           undirected_hc_cpdag     7
+           vstructures_gobnilp    19
+                vstructures_hc    14
+                     shd_cpdag    38
+                       shd_dag    32
+              hamming_skeleton    17
+                compare_dag_tp    44
+        compare_dag_fp_only_hc    22
+   compare_dag_fn_only_gobnilp    25
+              compare_cpdag_tp    38
+      compare_cpdag_fp_only_hc    28
+ compare_cpdag_fn_only_gobnilp    31
+
+Edges by status (pairs joined in either DAG):
+
+               same reversed-equivalent  reversed-compelled        only-gobnilp             only-hc 
+                 44                   0                  15                  10                   7 
+Reversed-compelled edges by the CPDAG that fixes the direction:
+
+   both gobnilp      hc 
+     11       3       1 
+Edges with the same DAG direction but different CPDAG marks: 6 
+
+Every edge that is not 'same':
+ node_u node_v gobnilp_dag   hc_dag gobnilp_cpdag hc_cpdag             status compelled_in cpdag_same
+     a1     a4      a1->a4   a4->a1        a1->a4    a1-a4 reversed-compelled      gobnilp      FALSE
+     a1    a19     a19->a1  a1->a19       a19->a1  a1->a19 reversed-compelled         both      FALSE
+     a1    a27     a27->a1  a1->a27       a27->a1   a1-a27 reversed-compelled      gobnilp      FALSE
+     a3     a4      a4->a3   a3->a4        a4->a3    a3-a4 reversed-compelled      gobnilp      FALSE
+     a7    a11     a11->a7  a7->a11       a11->a7  a7->a11 reversed-compelled         both      FALSE
+    a14    a22    a22->a14 a14->a22      a22->a14 a14->a22 reversed-compelled         both      FALSE
+    a17    a21    a21->a17 a17->a21      a21->a17 a17->a21 reversed-compelled         both      FALSE
+    a17    d10    a17->d10 d10->a17      a17->d10 d10->a17 reversed-compelled         both      FALSE
+    a18    a28    a18->a28 a28->a18      a18->a28 a28->a18 reversed-compelled         both      FALSE
+    a18    d11    d11->a18 a18->d11       a18-d11 a18->d11 reversed-compelled           hc      FALSE
+    a26    a27    a26->a27 a27->a26      a26->a27 a27->a26 reversed-compelled         both      FALSE
+    a27    d11    d11->a27 a27->d11      d11->a27 a27->d11 reversed-compelled         both      FALSE
+     d1     d3      d1->d3   d3->d1        d1->d3   d3->d1 reversed-compelled         both      FALSE
+     d3     d5      d3->d5   d5->d3        d3->d5   d5->d3 reversed-compelled         both      FALSE
+     d8    d10     d10->d8  d8->d10       d10->d8  d8->d10 reversed-compelled         both      FALSE
+     a2     a9      a9->a2     none        a9->a2     none       only-gobnilp                   FALSE
+     a2    a23     a23->a2     none       a23->a2     none       only-gobnilp                   FALSE
+     a4    a20     a20->a4     none       a20->a4     none       only-gobnilp                   FALSE
+    a11     d3     d3->a11     none       d3->a11     none       only-gobnilp                   FALSE
+    a18    a26    a18->a26     none      a18->a26     none       only-gobnilp                   FALSE
+    a18     d8     a18->d8     none       a18->d8     none       only-gobnilp                   FALSE
+    a19    a26    a26->a19     none      a26->a19     none       only-gobnilp                   FALSE
+    a21    a28    a28->a21     none      a28->a21     none       only-gobnilp                   FALSE
+    a22    a26    a26->a22     none      a26->a22     none       only-gobnilp                   FALSE
+     d1    d11     d11->d1     none       d11->d1     none       only-gobnilp                   FALSE
+     a2     a4        none   a4->a2          none   a4->a2            only-hc                   FALSE
+     a2    a18        none  a18->a2          none  a18->a2            only-hc                   FALSE
+     a4    a28        none  a4->a28          none  a4->a28            only-hc                   FALSE
+    a14    a25        none a25->a14          none a25->a14            only-hc                   FALSE
+    a15    a19        none a19->a15          none a19->a15            only-hc                   FALSE
+    a18    a27        none a27->a18          none a27->a18            only-hc                   FALSE
+    a28     d8        none  a28->d8          none  a28->d8            only-hc                   FALSE
+
+Wrote
+  results/phase-1.5/1.5.3-cpdag-comparison/structure-metrics.csv
+  results/phase-1.5/1.5.3-cpdag-comparison/cpdag-diff.csv
+  results/phase-1.5/1.5.3-cpdag-comparison/figures/cpdag-comparison.png
+  results/phase-1.5/1.5.3-cpdag-comparison/figures/cpdag-comparison.pdf
