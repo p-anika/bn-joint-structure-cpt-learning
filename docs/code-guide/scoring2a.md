@@ -5,13 +5,13 @@
 a `.scores` file. GOBNILP then only chooses among these. The file is based on GOBNILP's own
 scoring code (James Cussens, 2012) and carries a note (line 28) that Cassio de Campos modified
 it on 22 Sept 2014, which is before the entropy-based pruning paper appeared (arXiv 1707.06194,
-2017). We do not modify it; this guide is from reading the source line by line (line numbers
+2017). I do not modify it; this guide is from reading the source line by line (line numbers
 are for the file as committed). Running it: `docs/setup.md` §6.
 
 ## Inputs and outputs
 
 - **Command line** (`main`, lines ~586–612): `scoring2a datafile alpha parentslimit
-  [noprune|prune] [epsilon] [bdeu|min|bic|aic]`. We use `… 1 9 prune 0 bic`. Pruning is on
+  [noprune|prune] [epsilon] [bdeu|min|bic|aic]`. I use `… 1 9 prune 0 bic`. Pruning is on
   unless the 4th argument is `noprune`. With `bic`, alpha multiplies the penalty, so alpha = 1
   is the standard BIC.
 - **Input**: the `.dat` format (number of variables, arities, number of rows, then rows).
@@ -69,7 +69,7 @@ higher S score stops the walk.
 `penalty` (886–893) is (r_child − 1) × the product of the parents' arities, the STD parameter
 count of S. When the subset filter fires with subset T, line 920 also tests
 
-    BIC(T) > −alpha · (log N / 2) · penalty(S)          (DO_BIC case; alpha = 1 for us)
+    BIC(T) > −alpha · (log N / 2) · penalty(S)          (DO_BIC case; alpha = 1 here)
 
 If it holds, S is marked `prune = TRUE`: its contingency table is freed (948) and S is **not**
 added to the subset store (`add_subset`, 970–971). A set of the next layer is only scored if
@@ -85,7 +85,7 @@ with the paper's statement:
   is sorted), so it is the strongest test available;
 - it is skipped on the last layer (`!last_layer`, size = palim), where no supersets would be
   generated anyway;
-- lines 918 and 922 are the analogous tests for BDeu and AIC, unused by us.
+- lines 918 and 922 are the analogous tests for BDeu and AIC, unused here.
 
 This bound uses two facts about STD: the penalty grows with every added parent, and LL ≤ 0. The
 joint score max(BIC_STD, BIC_MLR, BIC_OLR) has much smaller MLR/OLR penalties, so the same bound
@@ -111,6 +111,6 @@ or did "based on" mean that the paper describes the rule this script uses?
 
 ## How to change it safely
 
-We don't. If later phases need a variant (e.g. joint scoring in C), copy it to a new file
+I don't. If a later topic needs a variant (e.g. joint scoring in C), copy it to a new file
 under `tools/`, keep the original byte-identical (its checksum is in `tools/scoring2a/README.md`),
-and record the decision (CLAUDE.md: C only if Anika approves).
+and record the decision (CONTRIBUTING.md: C only if Python is too slow).

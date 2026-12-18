@@ -1,4 +1,4 @@
-# The Phase 1 / 1.5 pipeline end to end: following one variable from raw data to the report
+# The baseline pipeline end to end: following one variable from raw data to the report
 
 Terms used here (one-line definitions in the [glossary](../glossary.md)):
 [pipeline](../glossary.md#pipeline), [family](../glossary.md#family),
@@ -12,8 +12,8 @@ Read this last: it puts the other explainers ([reading order](README.md)) togeth
 ## 1. Plain-words definition
 
 A **pipeline** is a chain of programs in which each one's output is the next one's input. Ours
-turns Jirka's data file into every number in the Phase 1 and Phase 1.5 reports. One command
-runs each half: `make phase-1` builds the two structures, and `make phase-1.5` fits and compares
+turns Jirka's data file into every number in the baseline and baseline-verification reports. One command
+runs each half: `make baseline` builds the two structures, and `make baseline-verification` fits and compares
 them. ([Make](repo-tools.md) only re-runs a stage whose inputs changed.)
 
 The pipeline is the paper's **two-stage method**, run twice, once on each structure:
@@ -28,12 +28,12 @@ The pipeline is the paper's **two-stage method**, run twice, once on each struct
 | 6. CPT types | On each structure, every node's family is scored as STD, MLR and OLR; the best wins | [CPT types](cpt-types.md), [tie rule](one-parent-mlr-equals-std.md) |
 | 7. Compare | The two structures are compared as CPDAGs, by BIC, and by CPT type | [CPDAGs](markov-equivalence-and-cpdags.md) |
 
-Stages 1–5 are `make phase-1`; stages 6–7 are `make phase-1.5` (steps 1.5.1–1.5.5).
+Stages 1–5 are `make baseline`; stages 6–7 are `make baseline-verification`.
 
 ## 2. Why it matters in this project
 
-Every later phase reuses this chain and changes one link. Phase 2 replaces stage 2's STD score
-with the best of STD, MLR and OLR, and then needs no separate stage 6. Phase 3–4 add pruning
+Every later phase reuses this chain and changes one link. Joint scoring replaces stage 2's STD score
+with the best of STD, MLR and OLR, and then needs no separate stage 6. The pruning topics add pruning
 between stages 2 and 3. Knowing what each link takes in and gives out tells you where a new
 idea plugs in, and which numbers must stay the same when something changes (the regression
 tests pin them).
@@ -50,36 +50,36 @@ tests pin them).
    parents, scoring2a keeps **41**: no parents (BIC −1232.27), 33 with one parent and 7 with two.
    All others are pruned because they cannot be optimal. The best is a3 | a4 at −1142.508309; the
    runner-up is a3 | a2, a9 at −1169.14.
-4. **Search** (`results/phase-1/gobnilp-std-run.log`). GOBNILP's answer contains the line
+4. **Search** (`results/baseline/2026-09-07-structures/gobnilp-std-run.log`). GOBNILP's answer contains the line
    `a3:-{a4} … (obj:-1142.508309)`: a3 gets its best parent set. That is not automatic: only
    21 of the 44 nodes get their own best one. If every node took its own best, the total would
    be −63670.80, but those choices contain cycles. The best acyclic total is −64837.74, so
    the no-cycle rule costs 1166.94.
-5. **hc** (`results/phase-1/bnlearn-hc-dag.csv`). Hill-climbing points the arrow the other way:
+5. **hc** (`results/baseline/2026-09-07-structures/bnlearn-hc-dag.csv`). Hill-climbing points the arrow the other way:
    a3 has **no parents** and a4 | a3.
 6. **CPT types.** GOBNILP structure, a3 | a4
-   (`results/phase-1.5/1.5.1-gobnilp-tie-fix/cpt-type-summary.csv`): STD −1142.5083, MLR
+   (`results/baseline-verification/2026-11-16-cpt-types-exact/cpt-type-summary.csv`): STD −1142.5083, MLR
    −1142.5083 (the same model with one parent), OLR −1159.89. STD and MLR tie, and the tie
    rule picks **STD**. hc structure, a3 without parents
-   (`results/phase-1.5/1.5.2-hc-vs-table2/cpt-type-summary-hc.csv`): STD −1232.27, the same
+   (`results/baseline-verification/2026-11-16-cpt-types-hc-vs-table2/cpt-type-summary-hc.csv`): STD −1232.27, the same
    as Table 2 of the paper.
 7. **Compare.**
-   - *CPDAGs* (1.5.3): the edge a3–a4 is **compelled** (a4 → a3) in GOBNILP's CPDAG, because
+   - *CPDAGs*: the edge a3–a4 is **compelled** (a4 → a3) in GOBNILP's CPDAG, because
      a4's parents a1 and a20 form a v-structure, and **undirected** in hc's. So it is a real
      difference, not just a reversal within one equivalence class.
-   - *BIC* (1.5.4): a3 contributes −1142.51 to GOBNILP's table-only total and −1232.27 to hc's.
+   - *BIC*: a3 contributes −1142.51 to GOBNILP's table-only total and −1232.27 to hc's.
      bnlearn computes the same two numbers (`bnlearn-bic-by-node.csv`).
-   - *CPT types* (1.5.5): a3 has different parents in the two structures but the same type
+   - *CPT types*: a3 has different parents in the two structures but the same type
      (STD), as `cpt-type-diff.csv` shows.
 
 The whole-network results of each stage (the four BICs, the CPT splits, the SHD) are in the
-[Phase 1](../reports/phase-1.md) and [Phase 1.5](../reports/phase-1.5.md) reports.
+[baseline](../reports/baseline.md) and [baseline-verification](../reports/baseline-verification.md) reports.
 
 ## 4. Where it appears in the code
 
 - The chain itself: the `Makefile` (one rule per stage, with comments), mapped in
   [ARCHITECTURE.md](../code-guide/ARCHITECTURE.md).
-- Stages 1–5: [phase-1-pipeline.md](../code-guide/phase-1-pipeline.md); stage 2 in detail:
+- Stages 1–5: [baseline-pipeline.md](../code-guide/baseline-pipeline.md); stage 2 in detail:
   [scoring2a.md](../code-guide/scoring2a.md).
 - Stage 6: [cpt-scoring.md](../code-guide/cpt-scoring.md); stage 7:
   [structure-comparison.md](../code-guide/structure-comparison.md).
@@ -87,19 +87,19 @@ The whole-network results of each stage (the four BICs, the CPT splits, the SHD)
 
 ## 5. Common confusions
 
-- **"`make phase-1.5` re-learns the structures."** No. It reads the Phase 1 structures but
-  never rebuilds them, so it can't rewrite the results reported to Jirka (decision 60).
+- **"`make baseline-verification` re-learns the structures."** No. It reads the baseline structures but
+  never rebuilds them, so it can't rewrite the results reported to Jirka (repository entry 60).
 - **"The CPT-type stage changes the structure."** No. In the two-stage method the structure is
   fixed after stage 4 (or 5). Changing the structure because of the CPT types is joint
-  learning, Phase 2.
+  learning, joint scoring.
 - **"scoring2a's pruning might have removed hc's parent sets, making the comparison unfair."**
-  We checked: all 44 hc families are in the score file
-  ([report](../reports/phase-1.5.md#154-bic-comparison)).
+  I checked: all 44 hc families are in the score file
+  ([report](../reports/baseline-verification.md#bic-comparison-2026-11-16)).
 - **"The value 0 in the `.dat` file means a neutral answer."** No: in the `.dat` file, 0 is the
   original −1. Only the CSV uses −1/0/+1.
-- **"Re-running `make phase-1` is a harmless check."** A forced run rewrites
-  `results/phase-1/`. For a check, rebuild into a scratch folder
-  (`make -B phase-1 PROCESSED=<scratch>/p OUT=<scratch>/r`) and compare.
+- **"Re-running `make baseline` is a harmless check."** A forced run rewrites
+  `results/baseline/2026-09-07-structures/`. For a check, rebuild into a scratch folder
+  (`make -B baseline PROCESSED=<scratch>/p OUT=<scratch>/r`) and compare.
 
 ## 6. Check your understanding
 
@@ -113,7 +113,7 @@ The whole-network results of each stage (the four BICs, the CPT splits, the SHD)
 ### Answers
 
 1. Tie rule: stage 6 and what depends on it (the two-stage BICs in stage 7, the type diff).
-   Palim: everything from stage 2 on; write to a new results folder so the Phase 1 files are
+   Palim: everything from stage 2 on; write to a new results folder so the baseline files are
    kept.
 2. Its best set, {a4}, creates no cycle with the sets the other nodes take. For the 23 others,
    their own best sets would create a cycle together, or would cost the other nodes more

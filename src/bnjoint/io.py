@@ -2,7 +2,7 @@
 
 Inputs:  `data/raw/BN-data.csv` (44 columns a1-a30, d1-d14; values -1, 0, 1; 1661 rows).
 Outputs: `data/processed/bn-data-44.dat` and `data/processed/bn-data-44-varnames.txt`.
-Run:     `python scripts/convert_data.py` (or `make phase-1`, which calls it).
+Run:     `python scripts/convert_data.py` (or `make baseline`, which calls it).
 
 The `.dat` format read by de Campos's scoring2a (see `docs/code-guide/scoring2a.md`):
 
@@ -96,7 +96,7 @@ def convert_bn_data(csv_path: Path, dat_path: Path, varnames_path: Path) -> pd.D
     """Read BN-data.csv, check it, and write the `.dat` file and the variable-names file.
 
     The variable-names file is one line of space-separated names with **no** final newline
-    (that is how the Phase 1 file was written, and it is pasted into the `.bnsl` header).
+    (that is how the September file was written, and it is pasted into the `.bnsl` header).
 
     Args:
         csv_path: input CSV (values -1/0/1).

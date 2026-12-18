@@ -1,6 +1,6 @@
 """Tests for `bnjoint.gobnilp_io`: reading learned parent sets out of a GOBNILP console log.
 
-The sample lines are copied from `results/phase-1/gobnilp-std-run.log`.
+The sample lines are copied from `results/baseline/2026-09-07-structures/gobnilp-std-run.log`.
 """
 
 import pytest
@@ -44,15 +44,15 @@ def test_unknown_variable_in_log_raises() -> None:
 
 
 def test_gobnilp_log_has_69_arcs() -> None:
-    """The Phase 1 structure has 44 families and 69 arcs (docs/reports/phase-1.md)."""
-    text = config.PHASE1_GOBNILP_LOG.read_text()
+    """The baseline GOBNILP structure has 44 families and 69 arcs (docs/reports/baseline.md)."""
+    text = config.BASELINE_GOBNILP_LOG.read_text()
     varnames = config.VARNAMES_FILE.read_text().split()
     parents = parse_parent_sets(text, varnames)
     assert len(parents) == 44
     assert sum(len(p) for p in parents.values()) == 69
 
 
-# ---------------------------------------------------------------- .bnsl score files (1.5.4)
+# ------------------------------------------------------------ .bnsl score files (BIC comparison)
 SAMPLE_BNSL = """\
 x y z
 SCORES START
@@ -89,7 +89,7 @@ def test_read_bnsl_scores_checks_names_line() -> None:
 def test_gobnilp_families_are_in_the_score_file() -> None:
     """Every family GOBNILP chose has a scoring2a score, equal to the obj value in the log."""
     varnames = config.VARNAMES_FILE.read_text().split()
-    log = config.PHASE1_GOBNILP_LOG.read_text()
+    log = config.BASELINE_GOBNILP_LOG.read_text()
     parents = parse_parent_sets(log, varnames)
     scores = read_bnsl_scores(config.BNSL_FILE.read_text(), varnames)
     assert scores[("a3", frozenset({"a4"}))] == -1142.508309

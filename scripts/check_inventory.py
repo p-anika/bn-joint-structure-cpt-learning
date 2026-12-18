@@ -1,4 +1,4 @@
-"""Inventory check: every tracked file must be listed in its folder's README (CLAUDE.md rule).
+"""Inventory check: every tracked file must be listed in its folder's README (CONTRIBUTING.md rule).
 
 For each file that git tracks (`git ls-files`), the script finds the README.md of the folder
 the file is in, or, if that folder has none, the closest README.md above it. The file

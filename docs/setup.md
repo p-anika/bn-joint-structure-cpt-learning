@@ -1,7 +1,7 @@
 # Setup: building the environment from scratch
 
 This file says how to rebuild everything this project needs on a new computer, and records
-the versions we actually use. It is the **only** setup guide. In short: GOBNILP is built in
+the versions I actually use. It is the **only** setup guide. In short: GOBNILP is built in
 `~/tools/gobnilp/` (outside the repo), scoring2a's source is in `tools/scoring2a/` and is
 compiled with `make scoring2a`, and the Python packages are pinned in `requirements.txt` /
 `requirements-dev.txt`.
@@ -20,11 +20,11 @@ re-run, it says so.
 | R | 4.5.2 (2025-10-31) | `R --version` |
 | R packages | bnlearn 5.2.1, igraph 2.3.3, nnet 7.3.21, MASS 7.3.66, qgraph 1.10.1 | `packageVersion()` |
 | C/C++ compiler | g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0 | `g++ --version` |
-| SCIP Optimization Suite | 10.0.3 (SCIP 10.0.3, SoPlex 8.0.3) | first lines of `results/phase-1/gobnilp-std-run.log` |
+| SCIP Optimization Suite | 10.0.3 (SCIP 10.0.3, SoPlex 8.0.3) | first lines of `results/baseline/2026-09-07-structures/gobnilp-std-run.log` |
 | GOBNILP | git commit `5441edf` of `bitbucket.org/jamescussens/gobnilp` ("GitHash: unknown" in its own banner), built in `~/tools/gobnilp/` | `git -C ~/tools/gobnilp log -1` |
 
-Jirka's own GOBNILP setup is the much older GOBNILP 1.6.3 with SCIP 3.2.1. We don't need
-that version: our build reads the same score files once the header in §8 is added (decision 3).
+Jirka's own GOBNILP setup is the much older GOBNILP 1.6.3 with SCIP 3.2.1. I don't need
+that version: my build reads the same score files once the header in §8 is added (decision 3).
 
 ## 1. WSL2 and VS Code (Windows only)
 
@@ -54,7 +54,7 @@ ssh -T git@github.com                     # should say "Hi <username>!"
 git clone git@github.com:p-anika/bn-joint-structure-cpt-learning.git ~/bn-project
 ```
 
-We use an SSH key because GitHub no longer accepts account passwords for `git push`.
+I use an SSH key because GitHub no longer accepts account passwords for `git push`.
 
 ## 3. Ubuntu packages
 
@@ -84,7 +84,7 @@ pip install -r requirements-dev.txt   # research packages + pytest + ruff, exact
 ```
 
 `requirements.txt` holds the packages the research code needs, pinned to exact versions so
-results don't change when a package updates; its last line, `-e .`, installs our own package
+results don't change when a package updates; its last line, `-e .`, installs my own package
 `src/bnjoint/` in *editable* mode (Python uses the folder directly, so edits take effect at
 once). `requirements-dev.txt` adds pytest (tests) and ruff (formatting). Check with `make test`.
 Jupyter and scikit-learn were installed earlier for exploring but are not used by the code, so
@@ -100,7 +100,7 @@ library(bnlearn)   # no error = it worked; leave with q() and answer n
 ```
 
 `bnlearn` is used for hill-climbing, CPDAGs and BIC. `igraph` draws the CPDAG comparison figure
-(step 1.5.3). `nnet`/`MASS` contain R versions of MLR/OLR, and `qgraph` draws graphs (neither
+(the CPDAG comparison). `nnet`/`MASS` contain R versions of MLR/OLR, and `qgraph` draws graphs (neither
 is used by the pipeline yet).
 
 ## 6. scoring2a (local BIC scores)
@@ -115,7 +115,7 @@ make scoring2a                 # runs: g++ -O2 -o tools/scoring2a/scoring2a tool
 tools/scoring2a/scoring2a      # with no arguments it prints its usage message
 ```
 
-The compiled program is not committed (no binaries in git); `make phase-1` builds it if it is
+The compiled program is not committed (no binaries in git); `make baseline` builds it if it is
 missing. The compiler prints `-Wunused-result` warnings about `fscanf`; they are harmless.
 
 How it is run (from `scoring-how-to-use-it.txt` and Jirka's `script-data24-1`):
@@ -159,7 +159,7 @@ builds it together with SCIP (`LPS=spx`).
 mkdir -p ~/tools && cd ~/tools
 git clone https://bitbucket.org/jamescussens/gobnilp.git
 cd gobnilp
-git checkout 5441edf                     # the commit we use
+git checkout 5441edf                     # the commit I use
 ln -s ~/scipoptsuite-10.0.3/scip scip    # GOBNILP finds SCIP through a link called `scip`
 make
 bin/gobnilp -f data/gaussian.bnsl        # GOBNILP's own example; should solve quickly
@@ -170,7 +170,7 @@ shows a first link to `build/` that was removed and replaced with this one.
 
 GOBNILP's `make` also builds the SCIP libraries it links against: its Makefile's `all` target
 depends on a target `scip` that runs `make -C scip libs`, which writes
-`scipoptsuite-10.0.3/scip/lib/static/`. (How we know: the library timestamps are Aug 10,
+`scipoptsuite-10.0.3/scip/lib/static/`. (How I know: the library timestamps are Aug 10,
 15:51–15:52, just before the GOBNILP binary's 15:52:31, and re-running `make` visibly rebuilds
 `libscipbase` before linking GOBNILP.) The GOBNILP binary
 contains SCIP (static linking; `ldd` lists only system libraries), so moving the GOBNILP folder
@@ -203,7 +203,7 @@ gobnilp -f <file>.bnsl -s tools/gobnilp/gobnilp.set
 - GOBNILP also writes `adjmat.txt`/`.dot` and `pdagadjmat.txt`/`.dot` (the DAG and its CPDAG;
   row = parent, column = child) into the folder it is run from. The Makefile runs it inside the
   results folder for that reason.
-- Easiest: `make test-data24` (5 seconds) and `make phase-1`.
+- Easiest: `make smoke-test` (5 seconds) and `make baseline`.
 
 ## 8. The `.bnsl` header GOBNILP needs
 
@@ -224,7 +224,7 @@ SCORES START            ← line 2
 scripts/add_bnsl_header.sh data/processed/bn-data-44-bic.scores data/processed/bn-data-44-bic-fixed.bnsl $(cat data/processed/bn-data-44-varnames.txt)
 ```
 
-How we found this: GOBNILP's example file `scores/chest_100_1_3.bnsl` (which Jirka pointed to
+How I found this: GOBNILP's example file `scores/chest_100_1_3.bnsl` (which Jirka pointed to
 in his Aug 12 email) starts this way, and GOBNILP's reader source looks for `SCORES START`.
 
 ## 9. Gotchas
@@ -236,7 +236,7 @@ in his Aug 12 email) starts this way, and GOBNILP's reader source looks for `SCO
   Jirka's `BN-data.csv`, `preprocessed-data.csv`, `data24-training-1.dat`, `scoring2a.c` and
   `gobnilp.set` all have CRLF endings (`git ls-files --eol` shows `i/crlf`; `file` doesn't
   report it for CSV files). This does no harm here: pandas and R read CRLF correctly, and
-  scoring2a reads `bn-data-44.dat`, which our script writes with LF. Git is told never to
+  scoring2a reads `bn-data-44.dat`, which my script writes with LF. Git is told never to
   convert the originals (`.gitattributes`).
 - **`bi.mat` is never written** (see 7d); use the console log.
 - **Run from the project root** unless a script says otherwise.
@@ -249,6 +249,6 @@ make scoring2a && tools/scoring2a/scoring2a | head -2   # prints the usage messa
 which gobnilp && readlink -f $(which gobnilp)           # ~/tools/gobnilp/bin/gobnilp.linux.x86_64.gnu.opt.spx
 Rscript -e 'library(bnlearn)'               # no error
 make test                                   # all tests pass
-make test-data24                            # objective value -3411.597651
-make -B phase-1 PROCESSED=scratch/p OUT=scratch/r   # from scratch, ~10-15 min: objective value -64837.738627 (writes only to scratch/)
+make smoke-test                            # objective value -3411.597651
+make -B baseline PROCESSED=scratch/p OUT=scratch/r   # from scratch, ~10-15 min: objective value -64837.738627 (writes only to scratch/)
 ```

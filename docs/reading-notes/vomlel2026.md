@@ -26,20 +26,20 @@ on real survey data.
   uses MLR or OLR. Figure 4 (10-fold cross-validation) shows a better BIC with about 60 % of the
   parameters and similar prediction accuracy.
 - **The text says "all 17 standard CPTs"** (Sec. 4.3, p. 410) while Table 2 lists 19. That is an
-  inconsistency in the paper (see [phase-1.md](../reports/phase-1.md#comparison-with-the-paper)).
+  inconsistency in the paper (see [baseline report](../reports/baseline.md#comparison-with-the-paper)).
 
-## What our project reuses or extends
+## What my project reuses or extends
 
 - **Reuses:** the data, the three CPT types and their parameter counts, BIC with natural log
-  (eq. 7/9), and the two-stage method as our baseline. Our code reproduces Table 2 exactly on
-  the hill-climbing structure ([phase-1.5.md](../reports/phase-1.5.md#152-hc-structure-vs-table-2)).
+  (eq. 7/9), and the two-stage method as my baseline. My code reproduces Table 2 exactly on
+  the hill-climbing structure ([baseline-verification report](../reports/baseline-verification.md#cpt-types-on-the-hill-climbing-structure-vs-table-2-2026-11-16)).
 - **Extends:** Sec. 3.3 names the next step itself. Integrating the CPT-type choice into structure
   learning "would require developing efficient search space methods, likely incorporating
   parent set pruning techniques similar to those proposed by de Campos [4]", and is "deferred to
   future research". That is this project: score every parent set with max(BIC_STD, BIC_MLR,
   BIC_OLR), find the optimum with GOBNILP, and develop safe pruning for that score.
 - **Detail worth knowing:** the OLR example (Example 3.2) puts the parent *values* directly into
-  the linear term, α₁·a + α₂·b. That matches our coding (decision 8). The paper's example uses
-  values 1, 2, 3 and we use −1, 0, +1; a shift of the values is absorbed by the cut-points ζ,
+  the linear term, α₁·a + α₂·b. That matches my coding (decision 8). The paper's example uses
+  values 1, 2, 3 and I use −1, 0, +1; a shift of the values is absorbed by the cut-points ζ,
   so the fitted model and its likelihood are the same. The paper also states (Sec. 4.2) that it
   does not assume the *variables* are ordinal, which is why STD and MLR are offered too.

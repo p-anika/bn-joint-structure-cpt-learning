@@ -1,10 +1,10 @@
 # docs/reading-notes/
 
-One page per paper: the problem, the key result in plain words, and exactly what our project
+One page per paper: the problem, the key result in plain words, and exactly what my project
 reuses or extends. Each note is named by the paper's key in [`../references.md`](../references.md),
-which holds the full citation. Notes were written by Claude from the PDFs in `papers/`
-(2026-11-16); anything not checked in the PDF says so. Worth a skim by Anika before a note is
-used for the paper.
+which holds the full citation. Notes were written from the PDFs in `papers/` (2026-11-16);
+anything not checked in the PDF says so. Each note gets a second read before it is used for the
+paper.
 
 | File | Paper | Why it matters here |
 |---|---|---|
@@ -20,4 +20,4 @@ background references for CPDAGs and SHD ([koller2009](../references.md#koller20
 [andersson1997](../references.md#andersson1997),
 [tsamardinos2006](../references.md#tsamardinos2006)). Notes are written only from the paper
 itself. To add one, put the PDF in `papers/` and ask for the note. The GOBNILP papers come first,
-because Phase 2 relies on GOBNILP most.
+because Joint scoring relies on GOBNILP most.

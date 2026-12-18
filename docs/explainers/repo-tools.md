@@ -5,13 +5,13 @@ Terms used here (one-line definitions in the glossary): [GOBNILP](../glossary.md
 ## 1. Plain-words definitions
 
 - **Make** reads a `Makefile` of *rules*: "to build this file, these files must exist first,
-  then run these commands". Typing `make phase-1` builds everything Phase 1 needs, in the right
+  then run these commands". Typing `make baseline` builds everything the baseline needs, in the right
   order, and skips steps whose inputs haven't changed.
 - **A Python package** is a folder of `.py` files with an `__init__.py`, which other code can
   `import`. Ours is `src/bnjoint/`. An **editable install** (`pip install -e .`) tells Python
   "the package `bnjoint` is that folder", so edits take effect immediately.
 - **pytest** runs every function named `test_…` in `tests/` and reports which `assert`
-  statements failed. A **regression test** checks that a result we already reported has not
+  statements failed. A **regression test** checks that a result I already reported has not
   changed.
 - **ruff** checks Python code for mistakes and style (`ruff check`) and formats it
   consistently (`ruff format`).
@@ -23,17 +23,17 @@ Terms used here (one-line definitions in the glossary): [GOBNILP](../glossary.md
 
 ## 2. Why it matters here
 
-- Two commands (`make phase-1`, then `make phase-1.5`) reproduce every Phase 1 and 1.5 number, so
+- Two commands (`make baseline`, then `make baseline-verification`) reproduce every baseline and baseline-verification number, so
   anyone, including Jirka, can check them.
 - The STD/MLR/OLR math is used again in every later phase; as a tested package, it can't
   silently drift.
-- The regression test is how step 1.5.0b proved the reorganization changed no number.
-- Jirka's files have Windows line endings; we keep them exactly as received, and the
+- The regression test is how the November reorganization proved itself: it changed no number.
+- Jirka's files have Windows line endings; I keep them exactly as received, and the
   checksums in `data/raw/README.md` prove they are untouched.
 
 ## 3. Worked example with our data
 
-- `make phase-1` on a fresh checkout: Make sees that `results/phase-1/gobnilp-std-run.log` needs
+- `make baseline` on a fresh checkout: Make sees that `results/baseline/2026-09-07-structures/gobnilp-std-run.log` needs
   `bn-data-44-bic-fixed.bnsl`, which needs `bn-data-44-bic.scores`, which needs
   `bn-data-44.dat` (and the scoring2a program), which needs `data/raw/BN-data.csv`. It runs
   those steps in that order. Run it again and it does nothing, because every output is newer
@@ -43,7 +43,7 @@ Terms used here (one-line definitions in the glossary): [GOBNILP](../glossary.md
   reproduces it byte for byte only if written with `eol = "\r\n"`; written with LF, every value
   is the same but the checksum differs.
 - `tests/test_regression.py` refits all 44 nodes on both structures and compares the
-  results with the committed CSVs in `results/phase-1.5/` byte for byte, every digit equal.
+  results with the committed CSVs in `results/baseline-verification/` byte for byte, every digit equal.
 
 ## 4. Where it appears in the code
 
@@ -64,7 +64,7 @@ Architecture: `docs/code-guide/ARCHITECTURE.md`.
 
 ## 6. Check your understanding
 
-1. You edit `src/bnjoint/cpt_scores.py`. What do `make phase-1` and `make phase-1.5` re-run?
+1. You edit `src/bnjoint/cpt_scores.py`. What do `make baseline` and `make baseline-verification` re-run?
 2. Why is `data/raw/** -text` in `.gitattributes`?
 3. A colleague's copy of `BN-data.csv` has a different SHA-256 from ours. Does that mean the
    data values differ?
@@ -74,8 +74,8 @@ Architecture: `docs/code-guide/ARCHITECTURE.md`.
 ---
 
 **Answers.**
-1. `make phase-1` re-runs nothing: scoring, GOBNILP and hc don't depend on `cpt_scores.py`.
-   `make phase-1.5` re-runs both CPT-type fits (and the Table 2 comparison), because their CSVs
+1. `make baseline` re-runs nothing: scoring, GOBNILP and hc don't depend on `cpt_scores.py`.
+   `make baseline-verification` re-runs both CPT-type fits (and the Table 2 comparison), because their CSVs
    list `cpt_scores.py` as a prerequisite.
 2. So git never converts the CRLF line endings of Jirka's originals; converting them would
    change the bytes and the checksums.

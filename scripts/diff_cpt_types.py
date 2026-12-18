@@ -1,11 +1,12 @@
-"""Step 1.5.5: put the CPT types chosen on the two structures side by side.
+"""CPT-type differences: put the CPT types chosen on the two structures side by side.
 
-Inputs:  the CPT-type CSVs of step 1.5.1 (GOBNILP structure) and step 1.5.2 (hc structure).
-Output:  cpt-type-diff.csv (default results/phase-1.5/1.5.5-cpt-type-diff/) with one row per
+Inputs:  the CPT-type CSVs of the exact (GOBNILP) and the hc structure.
+Output:  cpt-type-diff.csv (default results/baseline-verification/2026-11-16-cpt-type-diff/)
+         with one row per
          node: variable, parents_gob, parents_hc, type_gob, type_hc, same_parents (yes/no),
          same_type (yes/no). The console shows the 2 x 2 count of same/different parents
          against same/different type, and lists every node whose type differs.
-Run:     python scripts/diff_cpt_types.py        (normally via `make phase-1.5`)
+Run:     python scripts/diff_cpt_types.py        (normally via `make baseline-verification`)
 
 The question it answers: do CPT types differ only where the parent sets differ? With the same
 parent set, the data and therefore all three BICs are the same, so the type must be the same;
@@ -25,9 +26,9 @@ from bnjoint.structures import diff_cpt_types
 def main() -> None:
     """Join the two CSVs, write the diff, print the cross-table and the differing nodes."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--gobnilp-summary", type=Path, default=config.STEP151_CPT_SUMMARY)
-    parser.add_argument("--hc-summary", type=Path, default=config.STEP152_CPT_SUMMARY)
-    parser.add_argument("--out", type=Path, default=config.STEP155_DIFF)
+    parser.add_argument("--gobnilp-summary", type=Path, default=config.CPT_EXACT_SUMMARY)
+    parser.add_argument("--hc-summary", type=Path, default=config.CPT_HC_SUMMARY)
+    parser.add_argument("--out", type=Path, default=config.TYPE_DIFF_CSV)
     args = parser.parse_args()
 
     # keep_default_na=False: an empty parents cell stays "" (no parents), not NaN

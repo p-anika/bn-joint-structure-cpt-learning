@@ -1,4 +1,4 @@
-# Why one-parent MLR and STD are the same model (and why we need a tie rule)
+# Why one-parent MLR and STD are the same model (and why a tie rule is needed)
 
 Prerequisite: [the three CPT types](cpt-types.md). The formal statement and proof are in
 [docs/theory/one-parent-mlr-equals-std.md](../theory/one-parent-mlr-equals-std.md); this
@@ -40,12 +40,12 @@ parents. Then MLR is a genuinely smaller model.
 ## 2. Why it matters in this project
 
 - **The tie rule.** Without a tolerance, rounding noise decides between two identical models.
-  This happened in Phase 1: for six 0-/1-parent nodes MLR's number was 1e-13 higher, so MLR
+  This happened in my September run: for six 0-/1-parent nodes MLR's number was 1e-13 higher, so MLR
   "won", giving 10 STD / 30 MLR / 4 OLR instead of 16 / 24 / 4. The fix: scores within 1e-6 are
   treated as equal, and ties go to the simplest type (STD, then OLR, then MLR). See the
-  [Phase 1 report](../reports/phase-1.md#what-we-tried-that-didnt-work) and
-  [`docs/reports/phase-1.5.md`](../reports/phase-1.5.md).
-- **Joint scoring (Phase 2).** For every candidate parent set of size 0 or 1, computing MLR is
+  [baseline report](../reports/baseline.md#what-i-tried-that-didnt-work) and
+  [`docs/reports/baseline-verification.md`](../reports/baseline-verification.md).
+- **Joint scoring (joint scoring).** For every candidate parent set of size 0 or 1, computing MLR is
   wasted work: its score is known to equal STD's. That is a first, trivially safe saving.
 - **The paper.** It is a small lemma worth stating: it explains why the published model has
   STD (never MLR) on every 1-parent node.
@@ -78,9 +78,9 @@ The optimizer found exactly the coefficients the argument predicts, so MLR's fit
 probabilities are the relative frequencies, and LL_MLR = −1120.26278 = LL_STD.
 
 Both have 6 parameters, penalty 6 × log(1661)/2 = 22.24553, so
-BIC_STD = BIC_MLR = **−1142.50831** (in `results/phase-1.5/1.5.1-gobnilp-tie-fix/cpt-type-summary.csv`
+BIC_STD = BIC_MLR = **−1142.50831** (in `results/baseline-verification/2026-11-16-cpt-types-exact/cpt-type-summary.csv`
 both columns show −1142.5083085785432). Across all 0-/1-parent nodes the largest
-|BIC_STD − BIC_MLR| is 4.5e-13 (GOBNILP structure) and 6.8e-13 (hc structure).
+|BIC_STD − BIC_MLR| is 4.5e-13 on both structures (GOBNILP and hc).
 
 ## 4. Where it appears in the code
 
@@ -100,13 +100,13 @@ both columns show −1142.5083085785432). Across all 0-/1-parent nodes the large
   at least 0.17 in our data. 1e-6 sits safely between the two; any value in that range gives
   the same winners.
 - **"Why give the tie to STD?"** A tie means the data cannot tell the types apart, and STD is
-  the simplest description (no regression machinery). The order STD, OLR, MLR is CLAUDE.md's
-  convention.
+  the simplest description (no regression machinery). The order STD, OLR, MLR is the project's
+  convention (`CONTRIBUTING.md`).
 - **The zero-count caveat.** If some (parent, child) combination never occurs, STD gives it
   probability exactly 0, while MLR can only approach 0 as a coefficient goes to −∞. The
   optimizer then stops at a large finite value: LL_MLR is a hair below LL_STD, and it may report
   non-convergence. This does not happen in our 1-parent families (checked: no zero cells in any
-  of them, in either structure), but it can happen in Phase 2 with other parent sets.
+  of them, in either structure), but it can happen in joint scoring with other parent sets.
 - **"So MLR and OLR are the same for one parent too?"** No. OLR has only 3 parameters with one
   parent; it is a genuinely restricted model (it won d7 | a27; see [the CPT-types explainer](cpt-types.md)).
 
@@ -115,7 +115,7 @@ both columns show −1142.5083085785432). Across all 0-/1-parent nodes the large
 1. With k = 3 states and 1 parent, how many parameters do STD and MLR have? And with 2 parents?
 2. In the a3 | a4 example, what is c₊₁,₀ (the a4 = 0 coefficient for child state +1), computed
    from the counts?
-3. Why did MLR "win" six nodes in Phase 1, and what changed in step 1.5.1?
+3. Why did MLR "win" six nodes in September, and what did the tie rule change?
 4. Give a situation where one-parent MLR and STD would NOT tie exactly.
 5. Why can't the lemma be extended to 2 parents?
 

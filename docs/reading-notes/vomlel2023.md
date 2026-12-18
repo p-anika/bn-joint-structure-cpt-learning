@@ -32,18 +32,18 @@ paper learns the structure **and** the CPT type of every node **together**, opti
   - Conclusion (p. 14): "It remains an open problem whether there are pruning rules that
     efficiently prune the space of parent sets for mixed Noisy-OR BNs to a similar extent as for
     standard BNs."
-- **Sec. 6 (pp. 16–17)** names as future work exactly our setting: mixed BNs whose CPTs are
+- **Sec. 6 (pp. 16–17)** names as future work exactly my setting: mixed BNs whose CPTs are
   either standard tables or logistic regression models.
 
-## What our project reuses or extends
+## What my project reuses or extends
 
-- **Reuses:** Algorithm 2 with {STD, MLR, OLR} in place of {table, noisy-OR}. That is our Phase 2
-  joint scoring (score = max of three BICs per parent set, then GOBNILP). Lemma 3 is safe for us
+- **Reuses:** Algorithm 2 with {STD, MLR, OLR} in place of {table, noisy-OR}. That is my
+  joint scoring (score = max of three BICs per parent set, then GOBNILP). Lemma 3 is safe for me
   too, since it only compares final scores.
-- **Extends:** the open problem of Sec. 5, for MLR/OLR. Its two lessons shape our pruning work:
+- **Extends:** the open problem of Sec. 5, for MLR/OLR. Its two lessons shape my pruning work:
   a rule must be **proven** (the cardinality conjecture failed only on 27 of about 42 million
   sets), and "safe" must be tested by comparing the GOBNILP optimum with and without pruning
-  (CLAUDE.md).
+  (CONTRIBUTING.md).
 - **Why it is hard for both:** a cheap CPT type has a small penalty, so large parent sets can win.
   The bounds for tables rely on the table's large penalty growing fast, and that is what
   fails for noisy-OR and for MLR/OLR.

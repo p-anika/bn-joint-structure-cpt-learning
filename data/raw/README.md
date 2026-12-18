@@ -22,17 +22,17 @@ Jirka's Aug 5, 2026 email gives the R code that turns `preprocessed-data.csv` in
 `BN-data.csv`: keep columns 29–72, then map answers 1–3 → −1, 4 → 0, 5–7 → +1. His code is
 saved verbatim in [`R/convert_jirka_aug5.R`](../../R/convert_jirka_aug5.R). Re-running it
 (`make provenance`) gives a file **byte-identical** to `BN-data.csv` (2026-11-15; details in
-`docs/reports/phase-1.5.md` §1.5.0). In the same email Jirka wrote that it is better to use `BN-data.csv`
-directly, so that we both work with identical data, and that is what all our code does
+`docs/reports/baseline-verification.md`, "Data and reproducibility"). In the same email Jirka wrote that it is better to use `BN-data.csv`
+directly, so that we both work with identical data, and that is what all my code does
 (decision log entry 2).
 
 ## Files from the Jul 8 zip that are not here
 
 - `scoring2a.c`, `scoring-how-to-use-it.txt`, `script-data24-1` are tools, so they live in
-  `tools/scoring2a/`; `gobnilp.set` lives in `tools/gobnilp/` (decision log entry 14). They are
+  `tools/scoring2a/`; `gobnilp.set` lives in `tools/gobnilp/` (repository entry 14 in `docs/repository.md`). They are
   byte-identical to what Jirka sent.
-- `scoring2a`, Jirka's **compiled** program, is not kept: no compiled binaries in git (decision
-  log entry 29). Its SHA-256 was
+- `scoring2a`, Jirka's **compiled** program, is not kept: no compiled binaries in git (repository
+  entry 29). Its SHA-256 was
   `3dc618b6a034265c17efeeb8006083f424c68770e1a0fef93c06bfc671d5b5fa`. The original is still in
-  the Jul 8 email's "unix files.zip". We build our own from `scoring2a.c` with
+  the Jul 8 email's "unix files.zip". I build my own from `scoring2a.c` with
   `make scoring2a`.

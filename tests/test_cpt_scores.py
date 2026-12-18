@@ -1,5 +1,5 @@
 """Tests for `bnjoint.cpt_scores`: parameter counts, BIC on a hand-computed example, MLR = STD
-for 0 and 1 parents, convergence flags, and the tie rule (step 1.5.1).
+for 0 and 1 parents, convergence flags, and the tie rule.
 
 Run with `make test` (or `pytest tests/test_cpt_scores.py -v`).
 
@@ -24,7 +24,7 @@ import pytest
 from bnjoint import cpt_scores as cs
 
 
-# ---------------------------------------------------------------- parameter counts (CLAUDE.md)
+# ------------------------------------------------------------ parameter counts (CONTRIBUTING.md)
 @pytest.mark.parametrize(
     ("n", "std", "mlr", "olr"),
     [
@@ -110,20 +110,20 @@ def test_mlr_one_parent_equals_std_synthetic() -> None:
 
 
 def _families_with_at_most_one_parent() -> list[tuple[str, list[str]]]:
-    """The 0- and 1-parent families of the Phase 1 GOBNILP structure: 17 with one parent,
+    """The 0- and 1-parent families of the baseline GOBNILP structure: 17 with one parent,
     plus d11 with none."""
     from bnjoint import config
     from bnjoint.gobnilp_io import parse_parent_sets
 
     varnames = config.VARNAMES_FILE.read_text().split()
-    parents = parse_parent_sets(config.PHASE1_GOBNILP_LOG.read_text(), varnames)
+    parents = parse_parent_sets(config.BASELINE_GOBNILP_LOG.read_text(), varnames)
     return [(v, p) for v, p in parents.items() if len(p) <= 1]
 
 
 @pytest.mark.parametrize(("child", "parents"), _families_with_at_most_one_parent())
 def test_mlr_equals_std_on_our_data(child: str, parents: list[str]) -> None:
     """On BN-data.csv, every 0- or 1-parent family has BIC_MLR == BIC_STD within 1e-6.
-    In Phase 1 they differed by about 1e-13, which is why the tie tolerance is needed."""
+    In the September run they differed by about 1e-13, which is why the tie tolerance is needed."""
     from bnjoint import config
     from bnjoint.io import read_bn_data
 
@@ -147,21 +147,21 @@ def test_score_family_reports_convergence(tiny: pd.DataFrame) -> None:
     assert fam0.bic["OLR"] == -np.inf
 
 
-# ---------------------------------------------------------------- winner rule (step 1.5.1)
-# CLAUDE.md: scores within 1e-6 are tied; ties go to STD, then OLR, then MLR (simplest first).
+# ---------------------------------------------------------------- winner rule (tie rule)
+# CONTRIBUTING.md: scores within 1e-6 are tied; ties go to STD, then OLR, then MLR (simplest first).
 def test_pick_winner_takes_highest_bic() -> None:
     """Without ties, the type with the highest BIC wins."""
     assert cs.pick_winner({"STD": -10.0, "MLR": -9.0, "OLR": -11.0}) == "MLR"
 
 
 def test_tie_rule_picks_std_over_rounding_noise() -> None:
-    """The Phase 1 bug: MLR was 1e-13 higher than STD only through rounding and won.
+    """The September bug: MLR was 1e-13 higher than STD only through rounding and won.
     Under the tie rule this is a tie, and STD wins."""
     assert cs.pick_winner({"STD": -9.0, "MLR": -9.0 + 1e-13, "OLR": -20.0}) == "STD"
 
 
-def test_tie_rule_real_phase1_case() -> None:
-    """a13 on the GOBNILP structure: under the Phase 1 rule (no tolerance) MLR won by ~2e-13."""
+def test_tie_rule_real_reported_case() -> None:
+    """a13 on the GOBNILP structure: under the September rule (no tolerance) MLR won by ~2e-13."""
     scores = {"STD": -1583.719733998301, "MLR": -1583.7197339983009, "OLR": -1592.7923607959506}
     assert cs.pick_winner(scores) == "STD"
 

@@ -1,6 +1,6 @@
 """BIC scores of the three CPT types (STD, MLR, OLR) for one family, and the per-node winner.
 
-This is the ONE copy of the CPT-scoring math in the project (CLAUDE.md). Used by
+This is the ONE copy of the CPT-scoring math in the project (CONTRIBUTING.md). Used by
 `scripts/fit_cpt_types.py`; walkthrough in `docs/code-guide/cpt-scoring.md`.
 
 A *family* is a child variable v plus its parent set pa(v). For each family we fit three ways
@@ -11,29 +11,30 @@ of writing the conditional probability table P(v | pa(v)) and compare their BIC:
 "The paper" here and below is Vomlel, Kybernetika 2026 (docs/references.md#vomlel2026).
 
 where LL is the maximized log-likelihood on all N rows and C is the number of free parameters.
-With k = 3 states and n parents (CLAUDE.md conventions):
+With k = 3 states and n parents (CONTRIBUTING.md conventions):
 
     STD  general table, one distribution per parent configuration    C = (k-1) * k^n   (eq. 6)
     MLR  multinomial logistic regression, parents dummy-coded         C = (k-1) * (1 + n(k-1))
     OLR  ordinal logistic regression, parents used as numbers -1/0/1 C = (k-1) + n
 
 The equation numbers for the STD count (eq. 6) and BIC (eq. 7/9) are the ones used throughout
-the Phase 1 code; the MLR (eq. 10-13) and OLR (eq. 16-17) references come from the original
+the September code; the MLR (eq. 10-13) and OLR (eq. 16-17) references come from the original
 script's comments. Coding choices are decision log entries 7-9.
 
-Winner rule (`pick_winner`, step 1.5.1): the highest BIC wins, but scores within
+Winner rule (`pick_winner`, the tie rule of Nov 2026): the highest BIC wins, but scores within
 `config.TIE_TOLERANCE` = 1e-6 of the best count as tied, and a tie goes to the simplest type:
 STD, then OLR, then MLR (`config.TIE_ORDER`). Why: with 0 or 1 parents MLR and STD are the SAME
 model (docs/explainers/one-parent-mlr-equals-std.md), so their BICs differ only by rounding
-(~1e-13). Without a tolerance, rounding decides such ties (it did in Phase 1:
-docs/reports/phase-1.md, "What we tried that didn't work").
+(~1e-13). Without a tolerance, rounding decides such ties (it did in the September run:
+docs/reports/baseline.md, "What I tried that didn't work").
 
 Convergence: MLR and OLR are fitted by iterative optimizers. Each fit records whether its
 optimizer reported convergence (statsmodels `mle_retvals["converged"]`); a fit that did not
 converge may have a too-low log-likelihood, so its BIC would be unreliable. `fit_cpt_types`
 writes the flags into the output CSV and `scripts/fit_cpt_types.py` prints any failures.
 
-Run the whole fit: `python scripts/fit_cpt_types.py [--structure hc]` (or `make phase-1.5`).
+Run the whole fit: `python scripts/fit_cpt_types.py [--structure hc]`
+(or `make baseline-verification`).
 """
 
 import warnings
@@ -110,7 +111,7 @@ def loglik_std(df: pd.DataFrame, child: str, parents: list[str]) -> float:
         >>> loglik_std(pd.DataFrame({"x": [-1, -1, 1, 1], "y": [-1, -1, -1, 1]}), "y", ["x"])
         -1.386294...   # = 2 * log(1/2)
     """
-    # The summation order below is the one used for the reported Phase 1 numbers. Changing
+    # The summation order below is the one used for the numbers reported in September. Changing
     # it can change the last digits of the floating-point result, so leave it as is.
     if parents:
         ll = 0.0
@@ -183,7 +184,7 @@ def _converged(result) -> bool:
     stopped because it ran out of iterations. Missing key -> treated as not converged.
 
     Example: for every MLR fit on our two structures, `_converged(result)` is True
-    (the `mlr_converged` column of the step 1.5.1 and 1.5.2 CSVs).
+    (the `mlr_converged` column of the CPT-type CSVs of both structures).
     """
     return bool(result.mle_retvals.get("converged", False))
 

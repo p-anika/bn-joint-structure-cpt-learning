@@ -1,5 +1,5 @@
 """Whole-network BIC from per-node results, and a per-node cross-check of BIC implementations
-(step 1.5.4).
+(BIC comparison).
 
 BIC is decomposable: the BIC of a network is the SUM of the local BICs of its families (a node
 with its parents), because the log-likelihood and the parameter count are both sums over nodes
@@ -21,7 +21,7 @@ Used by `scripts/compare_bic.py`. Walkthrough: docs/code-guide/structure-compari
 
 Example
 -------
->>> table_only_bic(gobnilp_summary)   # the step 1.5.1 CSV   # doctest: +SKIP
+>>> table_only_bic(gobnilp_summary)   # the exact structure's CPT-type CSV   # doctest: +SKIP
 -64837.73862...
 """
 

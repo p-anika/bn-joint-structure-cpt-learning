@@ -1,12 +1,13 @@
-"""Step 1.5.2: compare our CPT types on the hill-climbing structure with the paper's Table 2.
+"""Table 2 check: compare our CPT types on the hill-climbing structure with the paper's Table 2.
 
-Inputs:  our per-node result (default results/phase-1.5/1.5.2-hc-vs-table2/cpt-type-summary-hc.csv,
+Inputs:  our per-node result (default results/baseline-verification/
+         2026-11-16-cpt-types-hc-vs-table2/cpt-type-summary-hc.csv,
          made by `python scripts/fit_cpt_types.py --structure hc`) and the reference table
          data/reference/kybernetika-table2.csv (Vomlel, Kybernetika 62(3) 2026, Table 2, p. 411).
 Output:  a CSV with one row per node: variable, parents_ours, parents_ref, same_parents,
          type_ours, type_ref, same_type (default .../table2-comparison.csv); the console
          shows both splits and lists every node that differs.
-Run:     python scripts/compare_with_table2.py      (normally via `make phase-1.5`)
+Run:     python scripts/compare_with_table2.py      (normally via `make baseline-verification`)
 
 Logic lives in `bnjoint.structures.compare_with_reference`.
 """
@@ -23,9 +24,9 @@ from bnjoint.structures import compare_with_reference, read_reference_table
 def main() -> None:
     """Read both tables, compare, write the CSV, print the summary."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--ours", type=Path, default=config.STEP152_CPT_SUMMARY)
+    parser.add_argument("--ours", type=Path, default=config.CPT_HC_SUMMARY)
     parser.add_argument("--reference", type=Path, default=config.KYBERNETIKA_TABLE2)
-    parser.add_argument("--out", type=Path, default=config.STEP152_COMPARISON)
+    parser.add_argument("--out", type=Path, default=config.TABLE2_COMPARISON)
     args = parser.parse_args()
 
     # keep_default_na=False: an empty parents cell stays "" instead of becoming NaN

@@ -31,13 +31,13 @@ p. 3), and N·H(X|Π) = −LL(X|Π).
   that are computed once, so pruning can happen before any score is computed.
 - **Theorem 3:** an explicit bound on the number of parents in an optimal network.
 
-## What our project reuses or extends
+## What my project reuses or extends
 
 - **Reuses:** these are the rules for standard tables. `scoring2a.c` implements the subset filter
   and the de Campos & Ji bound, but not the entropy rules
-  ([code-guide/scoring2a.md](../code-guide/scoring2a.md)). Our Phase 1 STD scores were pruned that way.
+  ([code-guide/scoring2a.md](../code-guide/scoring2a.md)). My baseline STD scores were pruned that way.
 - **Extends:** every proof here uses two properties of the STD score: **LL ≤ 0** and a penalty
-  that **grows with each added parent** (Lemma 2). For our joint score, max(BIC_STD, BIC_MLR,
+  that **grows with each added parent** (Lemma 2). For my joint score, max(BIC_STD, BIC_MLR,
   BIC_OLR), LL ≤ 0 still holds for each type, but the penalty that matters is the smallest one
   (OLR's, (k−1) + n), which grows only by 1 per parent. Whether, and how strongly, these rules
-  carry over is the research question of Phase 3. Nothing about it is proven yet.
+  carry over is the research question of pruning theory. Nothing about it is proven yet.

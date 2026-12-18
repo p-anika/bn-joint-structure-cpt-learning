@@ -1,4 +1,4 @@
-# Step 1.5.3: compare the GOBNILP (exact) and hill-climbing (hc) structures as CPDAGs.
+# CPDAG comparison: compare the GOBNILP (exact) and hill-climbing (hc) structures as CPDAGs.
 #
 # Why CPDAGs: two DAGs that differ only in the direction of some arcs can be "Markov equivalent"
 # (same independences, same BIC, so the data cannot tell them apart). The CPDAG of a DAG keeps
@@ -8,19 +8,19 @@
 # docs/code-guide/structure-comparison.md. bnlearn = docs/references.md#scutari2010.
 #
 # Inputs:  two bnlearn model strings written by scripts/export_model_strings.py
-#          (results/phase-1.5/1.5.3-cpdag-comparison/{gobnilp,hc}-modelstring.txt), and
-#          GOBNILP's own DAG and CPDAG files (results/phase-1/adjmat.txt, pdagadjmat.txt),
+#          (results/baseline-verification/2026-11-16-cpdag-comparison/{gobnilp,hc}-modelstring.txt), and
+#          GOBNILP's own DAG and CPDAG files (results/baseline/2026-09-07-structures/adjmat.txt, pdagadjmat.txt),
 #          used only as a cross-check of bnlearn's cpdag(), and the variable-names file
 #          (data/processed/bn-data-44-varnames.txt), which fixes the node order. bnlearn itself
 #          sorts nodes alphabetically (a1, a10, a11, ...), but GOBNILP's matrices and our CSVs
 #          use the data order (a1, a2, a3, ...), so every matrix is indexed by name in that order.
-# Outputs (in the output folder, default results/phase-1.5/1.5.3-cpdag-comparison/):
+# Outputs (in the output folder, default results/baseline-verification/2026-11-16-cpdag-comparison/):
 #   structure-metrics.csv   metric, value: arc counts, shd(), hamming(), compare() on DAGs and CPDAGs
 #   cpdag-diff.csv          one row per pair of nodes joined in either DAG, with its status
 #   figures/cpdag-comparison.png and .pdf   the two CPDAGs side by side, differences coloured
 #   The console output (saved as comparison-log.txt by make) repeats the metrics and counts.
-# Run:     Rscript R/compare_structures.R [<model-string dir> <phase-1 dir> <varnames file> <out dir>]
-#          (normally via `make phase-1.5`)
+# Run:     Rscript R/compare_structures.R [<model-string dir> <baseline structures dir> <varnames file> <out dir>]
+#          (normally via `make baseline-verification`)
 #
 # Edge status (column `status` of cpdag-diff.csv), for each pair {u, v} joined in either DAG:
 #   same                 both DAGs have the arc in the same direction
@@ -125,7 +125,7 @@ count_arcs <- function(g) {
   c(directed = sum(m) - 2 * undirected, undirected = undirected)
 }
 
-# All the numbers asked for in step 1.5.3, as a two-column data frame (metric, value).
+# All the numbers asked for in the CPDAG comparison, as a two-column data frame (metric, value).
 # compare(target, current): tp = arcs in both; fp = in current only; fn = in target only.
 # We pass GOBNILP as `target` and hc as `current`; neither is the "truth", so read fp as
 # "only in hc" and fn as "only in GOBNILP".
@@ -228,8 +228,8 @@ plot_cpdags <- function(dag_a, dag_b, diff, fig_dir, node_order = NULL) {
 # ---------------------------------------------------------------- main
 main <- function(args = commandArgs(trailingOnly = TRUE)) {
   options(width = 150)   # print wide tables on one line
-  ms_dir   <- if (length(args) >= 1) args[1] else "results/phase-1.5/1.5.3-cpdag-comparison"
-  p1_dir   <- if (length(args) >= 2) args[2] else "results/phase-1"
+  ms_dir   <- if (length(args) >= 1) args[1] else "results/baseline-verification/2026-11-16-cpdag-comparison"
+  p1_dir   <- if (length(args) >= 2) args[2] else "results/baseline/2026-09-07-structures"
   varnames <- if (length(args) >= 3) args[3] else "data/processed/bn-data-44-varnames.txt"
   out_dir  <- if (length(args) >= 4) args[4] else ms_dir
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)

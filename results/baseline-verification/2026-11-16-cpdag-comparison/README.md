@@ -1,15 +1,15 @@
-# results/phase-1.5/1.5.3-cpdag-comparison/
+# results/baseline-verification/2026-11-16-cpdag-comparison/
 
 The exact GOBNILP structure and the bnlearn hill-climbing (hc) structure compared as CPDAGs
 (Markov equivalence classes). Write-up:
-[`docs/reports/phase-1.5.md`](../../../docs/reports/phase-1.5.md#153-cpdag-comparison); concept:
+[`docs/reports/baseline-verification.md`](../../../docs/reports/baseline-verification.md#cpdag-comparison-2026-11-16); concept:
 [explainer](../../../docs/explainers/markov-equivalence-and-cpdags.md); code:
 [code guide](../../../docs/code-guide/structure-comparison.md).
 
-Commands (both run by `make phase-1.5`):
-`python scripts/export_model_strings.py --gobnilp-log results/phase-1/gobnilp-std-run.log --hc-csv results/phase-1/bnlearn-hc-dag.csv --varnames data/processed/bn-data-44-varnames.txt --out-dir results/phase-1.5/1.5.3-cpdag-comparison`, then
-`Rscript R/compare_structures.R results/phase-1.5/1.5.3-cpdag-comparison results/phase-1 data/processed/bn-data-44-varnames.txt results/phase-1.5/1.5.3-cpdag-comparison | tee results/phase-1.5/1.5.3-cpdag-comparison/comparison-log.txt`.
-Made 2026-11-16 on branch `step-1.5.3` (working tree on `767019d`); the commit on `main` is the one for this step (`git log -- <this folder>` shows it).
+Commands (both run by `make baseline-verification`):
+`python scripts/export_model_strings.py --gobnilp-log results/baseline/2026-09-07-structures/gobnilp-std-run.log --hc-csv results/baseline/2026-09-07-structures/bnlearn-hc-dag.csv --varnames data/processed/bn-data-44-varnames.txt --out-dir results/baseline-verification/2026-11-16-cpdag-comparison`, then
+`Rscript R/compare_structures.R results/baseline-verification/2026-11-16-cpdag-comparison results/baseline/2026-09-07-structures data/processed/bn-data-44-varnames.txt results/baseline-verification/2026-11-16-cpdag-comparison | tee results/baseline-verification/2026-11-16-cpdag-comparison/comparison-log.txt`.
+Made 2026-11-16 on branch `step-1.5.3` (working tree on `767019d`); the commit on `main` is the one that added these files (`git log --follow -- <file>` shows it).
 
 | File | What it is | Status |
 |---|---|---|

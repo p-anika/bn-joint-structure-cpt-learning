@@ -1,4 +1,4 @@
-# Step 1.5.4, part 1: table-only BIC of both learned structures with bnlearn's score().
+# BIC comparison, part 1: table-only BIC of both learned structures with bnlearn's score().
 #
 # "Table-only" = every node uses a standard table (STD, a free distribution for each parent
 # configuration). bnlearn's discrete BIC per node is
@@ -8,20 +8,20 @@
 # and scoring2a. Concept: docs/explainers/bic.md. bnlearn = docs/references.md#scutari2010.
 #
 # Inputs:  data/raw/BN-data.csv; the two model strings written by scripts/export_model_strings.py
-#          (results/phase-1.5/1.5.3-cpdag-comparison/{gobnilp,hc}-modelstring.txt).
+#          (results/baseline-verification/2026-11-16-cpdag-comparison/{gobnilp,hc}-modelstring.txt).
 # Output:  a CSV with one row per node: variable, bic_gobnilp, bic_hc
-#          (default results/phase-1.5/1.5.4-bic-comparison/bnlearn-bic-by-node.csv);
+#          (default results/baseline-verification/2026-11-16-bic-comparison/bnlearn-bic-by-node.csv);
 #          the console shows both network totals. scripts/compare_bic.py reads the CSV.
 # Run:     Rscript R/score_bnlearn_bic.R [<data.csv> <model-string dir> <out.csv>]
-#          (normally via `make phase-1.5`)
+#          (normally via `make baseline-verification`)
 
 suppressPackageStartupMessages(library(bnlearn))
 
 args <- commandArgs(trailingOnly = TRUE)
 data_csv <- if (length(args) >= 1) args[1] else "data/raw/BN-data.csv"
-ms_dir   <- if (length(args) >= 2) args[2] else "results/phase-1.5/1.5.3-cpdag-comparison"
+ms_dir   <- if (length(args) >= 2) args[2] else "results/baseline-verification/2026-11-16-cpdag-comparison"
 out_csv  <- if (length(args) >= 3) args[3] else
-  "results/phase-1.5/1.5.4-bic-comparison/bnlearn-bic-by-node.csv"
+  "results/baseline-verification/2026-11-16-bic-comparison/bnlearn-bic-by-node.csv"
 
 d <- read.csv(data_csv)
 d[] <- lapply(d, as.factor)            # discrete network: every column a 3-level factor

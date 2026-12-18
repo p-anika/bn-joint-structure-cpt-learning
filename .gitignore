@@ -12,17 +12,17 @@ __pycache__/
 .Rhistory
 .RData
 
-# Scratch plans, written only when a step needs approval (CLAUDE.md)
+# Scratch plans, written only when a step needs approval (CONTRIBUTING.md)
 docs/tasks/
 
-# Compiled programs are built with make, never committed (decision log entry 29)
+# Compiled programs are built with make, never committed (docs/repository.md, entry 29)
 tools/scoring2a/scoring2a
 
-# The GOBNILP source and build live in ~/tools/gobnilp/, outside the repo (entry 16)
+# The GOBNILP source and build live in ~/tools/gobnilp/, outside the repo (docs/repository.md, entry 16)
 src/gobnilp/
 
 # Scratch outputs that are never committed, e.g. `make provenance`'s rebuilt copy of
-# BN-data.csv (CLAUDE.md: no regenerated copies of data files in git)
+# BN-data.csv (CONTRIBUTING.md: no regenerated copies of data files in git)
 scratch/
 
 # Paper PDFs: local copies only. Never commit them (public repo; most are copyrighted).

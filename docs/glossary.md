@@ -5,7 +5,7 @@ Explainers link here the first time they use a term.
 
 ### Adjacency matrix
 A square table of 0/1 with one row and one column per variable; a 1 in row u, column v means an
-arc u → v. Our files (`adjmat.txt`, `bnlearn-hc-dag.csv`) use row = parent, column = child.
+arc u → v. The project's files (`adjmat.txt`, `bnlearn-hc-dag.csv`) use row = parent, column = child.
 
 ### Alpha
 scoring2a's penalty setting; alpha = 1 gives the true BIC penalty (decision 5;
@@ -42,7 +42,7 @@ probabilities of X. The missing arrows of a [DAG](#dag) encode such claims ([exp
 
 ### Convergence
 An iterative fitting method (used for MLR and OLR) *converged* when it stopped at a maximum
-rather than running out of iterations. Recorded per fit since step 1.5.1 (decision 56).
+rather than running out of iterations. Recorded per fit since the tie-rule fix (decision 56).
 
 ### CPDAG
 *completed partially directed acyclic graph.* One graph for a whole [equivalence class](#equivalence-class): [compelled arcs](#compelled-arc) are
@@ -56,7 +56,7 @@ Here it can be written three ways: [STD](#std), [MLR](#mlr), [OLR](#olr)
 ### Cross-validation
 Estimating how well a model does on new data: split the rows into k parts (the paper: 10), fit
 on k − 1 parts, evaluate on the rest, repeat. The paper's Figure 4 numbers come from it, so they
-are not comparable with our full-data BIC ([explainer](explainers/bic.md#5-common-confusions)).
+are not comparable with my full-data BIC ([explainer](explainers/bic.md#5-common-confusions)).
 
 ### Cut-point
 *threshold.* In [OLR](#olr), the numbers that split one continuous score into the ordered child states.
@@ -163,7 +163,7 @@ The distance between the best solution found and the solver's upper bound; 0 % m
 solution is proven optimal ([explainer](explainers/gobnilp-and-exact-search.md)).
 
 ### Palim
-scoring2a's maximum number of parents per variable (we use 9; decision 5).
+scoring2a's maximum number of parents per variable (I use 9; decision 5).
 
 ### Parent configuration
 One combination of parent values, e.g. (a19 = −1, a27 = +1). n parents with 3 states have 3^n.
@@ -176,7 +176,7 @@ log(N)/2: the BIC cost of one free parameter.
 
 ### Pipeline
 A chain of programs in which each one's output is the next one's input; ours is run by
-`make phase-1` and `make phase-1.5` ([explainer](explainers/pipeline-end-to-end.md)).
+`make baseline` and `make baseline-verification` ([explainer](explainers/pipeline-end-to-end.md)).
 
 ### Pruning
 Removing candidate parent sets from the lists before structure search, to save time. **Safe**
@@ -188,7 +188,7 @@ The state whose log-odds are fixed at 0 in [MLR](#mlr); others are compared with
 ### Safe pruning rule
 A [pruning](#pruning) rule proven never to change the optimum. In this project a rule is only
 called safe when a test shows the pruned and unpruned lists give the same GOBNILP optimum
-(CLAUDE.md; [reading notes](reading-notes/README.md)).
+(CONTRIBUTING.md; [reading notes](reading-notes/README.md)).
 
 ### SCIP
 The integer-programming solver GOBNILP runs on (with the LP solver SoPlex).
@@ -227,7 +227,7 @@ each node's chosen CPT type ([explainer](explainers/bic.md)).
 
 ### Two-stage learning
 The paper's method: learn the structure with STD tables first, then choose each node's CPT type
-on that fixed structure. Our Phase 1 baseline ([report](reports/phase-1.md)).
+on that fixed structure. The baseline ([report](reports/baseline.md)).
 
 ### V-structure
 Three nodes X → Z ← Y with X and Y not joined (Z is an unshielded *collider*). Two DAGs are

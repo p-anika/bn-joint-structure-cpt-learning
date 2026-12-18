@@ -38,10 +38,10 @@ BIC is the yardstick for everything:
   standard table (STD). bnlearn's hill-climbing tries to do the same greedily.
 - **Choosing the CPT type.** The two-stage method compares the BIC of STD, MLR and OLR for each
   node ([CPT types](cpt-types.md)).
-- **Comparing models.** Step 1.5.4 compares four numbers: the table-only and the two-stage BIC
-  for each of the two structures ([report](../reports/phase-1.5.md#154-bic-comparison)).
-- **Joint learning (Phase 2)** scores each candidate parent set with max(BIC_STD, BIC_MLR,
-  BIC_OLR). Pruning rules (Phase 3) are bounds on BIC.
+- **Comparing models.** The baseline verification compares four numbers: the table-only and the
+  two-stage BIC for each of the two structures ([report](../reports/baseline-verification.md#bic-comparison-2026-11-16)).
+- **Joint scoring**, the next topic, scores each candidate parent set with max(BIC_STD, BIC_MLR,
+  BIC_OLR). The pruning rules the project is looking for are bounds on BIC.
 
 ## 3. Worked example with our data
 
@@ -55,7 +55,8 @@ BIC is the yardstick for everything:
   1 minus the others): 2 × 3 = **6**.
 - Penalty: 6 × 3.70759 = **22.24553**.
 - BIC = −1120.26278 − 22.24553 = **−1142.50831**. Anika checked this by hand in a spreadsheet
-  (step 1.5.1). bnlearn, scoring2a and our Python all give the same number (step 1.5.4).
+  (2026-11-16). bnlearn, scoring2a and my Python code all give the same number
+  ([BIC comparison](../reports/baseline-verification.md#bic-comparison-2026-11-16)).
 
 **The same node with no parent** (as in hc, where a3 is a root): counts 1244 / 214 / 203, so the
 log-likelihood is −1224.85361 with 2 parameters. The BIC is −1224.85361 − 7.41518 =
@@ -67,7 +68,7 @@ parameters, MLR has 2 × (1 + 2 × 2) = 10, and OLR has 2 + 2 = 4. The BICs are 
 −1384.74 (MLR) and −1391.28 (OLR). MLR wins: it fits almost as well as STD with 8 fewer
 parameters.
 
-**Whole networks** (step 1.5.4, sums over the 44 nodes):
+**Whole networks** (the BIC comparison, sums over the 44 nodes):
 
 | Structure | Table-only BIC (all STD) | Two-stage BIC (each node's best type) |
 |---|---|---|
@@ -103,7 +104,7 @@ BIC for both structures, because STD is always one of the choices at each node.
   large-sample approximation, not a probability that the model is true.
 - **"Two-stage BIC is the best BIC possible."** No. The two-stage method fixes the structure
   first (learned for STD only) and then picks types. Learning both together (joint learning,
-  Phase 2) can only do at least as well, and that is the point of this project.
+  the next topic) can only do at least as well, and that is the point of this project.
 - **"log" means log base 10.** Everywhere in this project, log is the natural log (ln).
 
 ## 6. Check your understanding

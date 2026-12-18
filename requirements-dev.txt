@@ -1,4 +1,4 @@
-# Everything in requirements.txt, plus the test and formatting tools (decision log entry 17).
+# Everything in requirements.txt, plus the test and formatting tools (docs/repository.md, entry 17).
 # Install with:  pip install -r requirements-dev.txt
 -r requirements.txt
 pytest==9.2.0

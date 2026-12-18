@@ -20,7 +20,7 @@ society divisions. *Kybernetika* 62(3), 2026, pp. 400–426. DOI
 [10.14736/kyb-2026-3-0400](https://doi.org/10.14736/kyb-2026-3-0400).
 
 - **Reading note:** [reading-notes/vomlel2026.md](reading-notes/vomlel2026.md).
-- **Use here:** the baseline we reproduce and extend. It defines the STD/MLR/OLR CPT types and
+- **Use here:** the baseline I reproduce and extend. It defines the STD/MLR/OLR CPT types and
   their BIC (the equations cited in `src/bnjoint/cpt_scores.py`), uses the data set in
   `data/raw/BN-data.csv`, and its Table 2 is `data/reference/kybernetika-table2.csv`.
 - **Verified from:** the PDF in `papers/` (title page: journal, volume, year, number, pages, DOI).
@@ -35,7 +35,7 @@ DOI [10.1016/j.ijar.2023.108990](https://doi.org/10.1016/j.ijar.2023.108990).
 - **Reading note:** [reading-notes/vomlel2023.md](reading-notes/vomlel2023.md).
 - **Use here:** the template for joint learning: its Algorithm 2 scores each parent set with the
   better of two CPT types and passes the list to GOBNILP. Its Section 5 documents the failed
-  pruning attempts that make our pruning problem open; Jirka also pointed us to its Lemma 3.
+  pruning attempts that make my pruning problem open; Jirka also pointed me to its Lemma 3.
 - **Verified from:** the PDF's embedded metadata (title, authors, journal, volume, article
   number, DOI). Jirka sent it on Jul 8, 2026.
 
@@ -47,7 +47,7 @@ DOI [10.1016/j.artint.2018.04.002](https://doi.org/10.1016/j.artint.2018.04.002)
 Preprint: [arXiv:1707.06194](https://arxiv.org/abs/1707.06194).
 
 - **Reading note:** [reading-notes/decampos2018.md](reading-notes/decampos2018.md).
-- **Use here:** the BIC pruning rules for STD parent sets that our project must extend to
+- **Use here:** the BIC pruning rules for STD parent sets that my project must extend to
   MLR/OLR. What `scoring2a.c` implements from it is in
   [`code-guide/scoring2a.md`](code-guide/scoring2a.md).
 - **Verified from:** the arXiv PDF in `papers/` (title, four authors, arXiv:1707.06194v1, dated
@@ -127,7 +127,7 @@ Steen A. Andersson, David Madigan, Michael D. Perlman. A characterization of Mar
 equivalence classes for acyclic digraphs. *The Annals of Statistics* 25(2), 1997, pp. 505–541.
 
 - **Use here:** the CPDAG ("essential graph") as the representation of an equivalence class
-  (step 1.5.3).
+  (the CPDAG comparison).
 - **Verified from:** the reference list of bnlearn's `cpdag()` help page. **Unverified:** the
   paper itself (no copy in `papers/`), and its DOI.
 
@@ -137,7 +137,7 @@ Ioannis Tsamardinos, Laura E. Brown, Constantin F. Aliferis. The max-min hill-cl
 network structure learning algorithm. *Machine Learning* 65(1), 2006, pp. 31–78.
 
 - **Use here:** the definition of the structural Hamming distance (SHD) on CPDAGs, as
-  implemented by bnlearn's `shd()` (step 1.5.3).
+  implemented by bnlearn's `shd()` (the CPDAG comparison).
 - **Verified from:** the reference list of bnlearn's `shd()` help page, which states that SHD
   "as defined in the reference, is defined on CPDAGs". **Unverified:** the paper itself and its
   DOI.
@@ -148,10 +148,10 @@ network structure learning algorithm. *Machine Learning* 65(1), 2006, pp. 31–7
 
 James Cussens, Mark Bartlett. GOBNILP: learning Bayesian network structure with integer
 programming (C implementation, uses SCIP).
-<https://bitbucket.org/jamescussens/gobnilp>. We use git commit `5441edf`; versions and build
+<https://bitbucket.org/jamescussens/gobnilp>. I use git commit `5441edf`; versions and build
 details are in [`setup.md`](setup.md).
 
-- **Use here:** finds the BIC-optimal network from the local scores (`make phase-1`).
+- **Use here:** finds the BIC-optimal network from the local scores (`make baseline`).
 - **Verified from:** the GOBNILP `README.md` ("GOBNILP was written by James Cussens and Mark
   Bartlett"). Jirka's own runs used GOBNILP 1.6.3, which [vomlel2023](#vomlel2023) cites as
   "J. Cussens, M. Bartlett, GOBNILP, Version 1.6.3, https://www.cs.york.ac.uk/aig/sw/gobnilp/,
@@ -165,8 +165,8 @@ Software* 35(3), 2010, pp. 1–22. DOI
 [10.18637/jss.v035.i03](https://doi.org/10.18637/jss.v035.i03).
 
 - **Use here:** bnlearn's hill-climbing `hc()` (how the Kybernetika structure was learned), the
-  CPDAG comparison (`cpdag()`, `shd()`, `hamming()`, `compare()`; step 1.5.3) and the
-  table-only BIC (`score()`; step 1.5.4). Version: see [`setup.md`](setup.md).
+  CPDAG comparison (`cpdag()`, `shd()`, `hamming()`, `compare()`; the CPDAG comparison) and the
+  table-only BIC (`score()`; the BIC comparison). Version: see [`setup.md`](setup.md).
 - **Verified from:** `citation("bnlearn")` in R, which names this as the paper to cite "for
   general use of bnlearn".
 

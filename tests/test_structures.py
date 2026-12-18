@@ -2,7 +2,7 @@
 table, and comparing our per-node result with the reference node by node.
 
 Run with `make test` (or `pytest tests/test_structures.py -v`). All examples are tiny and
-made up, except the last test, which reads the real files of step 1.5.2.
+made up, except the last test, which reads the real files of the Table 2 check.
 """
 
 import pandas as pd
@@ -60,9 +60,9 @@ def test_compare_with_reference() -> None:
 
 
 def test_hc_structure_equals_table2() -> None:
-    """Step 1.5.2 precondition: the bnlearn hc arcs are exactly the arcs of Table 2."""
+    """Precondition of the Table 2 check: the bnlearn hc arcs are exactly the arcs of Table 2."""
     varnames = config.VARNAMES_FILE.read_text().split()
-    hc = st.read_adjacency_csv(config.PHASE1_HC_DAG_CSV, varnames)
+    hc = st.read_adjacency_csv(config.BASELINE_HC_DAG_CSV, varnames)
     ref = st.read_reference_table(config.KYBERNETIKA_TABLE2)
     assert list(ref) == varnames
     for v in varnames:
@@ -70,7 +70,7 @@ def test_hc_structure_equals_table2() -> None:
     assert sum(len(p) for p in hc.values()) == 66
 
 
-# ---------------------------------------------------------------- step 1.5.3: model strings
+# ---------------------------------------------------------------- CPDAG comparison: model strings
 def test_to_bnlearn_modelstring() -> None:
     """One [node|parent1:parent2] block per node, in the given node order; roots have no '|'."""
     parents = {"a": [], "b": ["a"], "c": ["a", "b"]}
@@ -86,14 +86,14 @@ def test_to_bnlearn_modelstring_needs_every_node() -> None:
 def test_gobnilp_log_parents_equal_gobnilp_adjmat() -> None:
     """The parent sets we parse from the GOBNILP log equal GOBNILP's own DAG file adjmat.txt
     (no header; row = parent, column = child, in variable-name order). Two independent ways
-    of reading the same structure must agree before step 1.5.3 builds networks from it."""
+    of reading the same structure must agree before the CPDAG comparison builds networks from it."""
     import numpy as np
 
     from bnjoint.gobnilp_io import parse_parent_sets
 
     varnames = config.VARNAMES_FILE.read_text().split()
-    parsed = parse_parent_sets(config.PHASE1_GOBNILP_LOG.read_text(), varnames)
-    adj = np.loadtxt(config.PHASE1_DIR / "adjmat.txt", delimiter=",", dtype=int)
+    parsed = parse_parent_sets(config.BASELINE_GOBNILP_LOG.read_text(), varnames)
+    adj = np.loadtxt(config.BASELINE_DIR / "adjmat.txt", delimiter=",", dtype=int)
     from_adjmat = {
         child: {varnames[i] for i in range(len(varnames)) if adj[i, j] == 1}
         for j, child in enumerate(varnames)
@@ -101,7 +101,7 @@ def test_gobnilp_log_parents_equal_gobnilp_adjmat() -> None:
     assert {v: set(p) for v, p in parsed.items()} == from_adjmat
 
 
-# ---------------------------------------------------------------- step 1.5.5: CPT-type diff
+# ---------------------------------------------------------------- CPT-type differences
 def test_diff_cpt_types() -> None:
     """Parent sets are compared as sets (order ignored); yes/no flags; rows follow `a`."""
     a = pd.DataFrame(

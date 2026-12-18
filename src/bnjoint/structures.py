@@ -3,15 +3,16 @@ published reference table.
 
 Inputs:
   - an adjacency-matrix CSV written by R's `write.csv(amat(dag))`, e.g.
-    `results/phase-1/bnlearn-hc-dag.csv` (made by `R/bnlearn_hc.R`). Row = parent,
-    column = child, 1 = arc, first column = the row names.
+    `results/baseline/2026-09-07-structures/bnlearn-hc-dag.csv` (made by `R/bnlearn_hc.R`).
+    Row = parent, column = child, 1 = arc, first column = the row names.
   - a reference table typed in from a paper, e.g. `data/reference/kybernetika-table2.csv`
     (columns variable, n_parents, parents separated by ";", cpt_type).
 Output: Python dicts {child: [parents]}, node-by-node comparison DataFrames, and bnlearn
 "model strings" (a one-line text form of a network, e.g. `[a4][a3|a4]`).
 Used by: `scripts/fit_cpt_types.py --structure hc` and `scripts/compare_with_table2.py`
-(step 1.5.2), `scripts/export_model_strings.py` (step 1.5.3) and `scripts/diff_cpt_types.py`
-(step 1.5.5). Walkthroughs: docs/code-guide/cpt-scoring.md, docs/code-guide/structure-comparison.md.
+(Table 2 check), `scripts/export_model_strings.py` (CPDAG comparison) and
+`scripts/diff_cpt_types.py` (CPT-type differences). Walkthroughs: docs/code-guide/cpt-scoring.md,
+docs/code-guide/structure-comparison.md.
 
 (Parent sets from a GOBNILP log are read by `bnjoint.gobnilp_io` instead.)
 """
@@ -35,7 +36,7 @@ def read_adjacency_csv(path: Path, varnames: list[str]) -> dict[str, list[str]]:
         ValueError: if the row or column names differ from `varnames`, or a value is not 0/1.
 
     Example:
-        >>> read_adjacency_csv(config.PHASE1_HC_DAG_CSV, names)["a2"]   # doctest: +SKIP
+        >>> read_adjacency_csv(config.BASELINE_HC_DAG_CSV, names)["a2"]   # doctest: +SKIP
         ['a4', 'a18']
     """
     adj = pd.read_csv(path, index_col=0)  # index_col=0: first column = row names
@@ -135,7 +136,7 @@ def to_bnlearn_modelstring(parents_by_var: dict[str, list[str]], varnames: list[
 def diff_cpt_types(
     a: pd.DataFrame, b: pd.DataFrame, labels: tuple[str, str] = ("gob", "hc")
 ) -> pd.DataFrame:
-    """Put two per-node CPT-type results side by side (step 1.5.5).
+    """Put two per-node CPT-type results side by side.
 
     Args:
         a, b: outputs of `cpt_scores.fit_cpt_types` for two structures (columns variable,

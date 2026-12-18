@@ -7,8 +7,8 @@
 #
 # Input:  data/raw/preprocessed-data.csv (1-7 scale, 72 columns), data/raw/BN-data.csv
 # Output: scratch/provenance/BN-data-from-jirka-code.csv (git-ignored scratch; never committed,
-#         CLAUDE.md), and a printed PASS/FAIL. The sha256 match is recorded in
-#         results/data-provenance/README.md.
+#         CONTRIBUTING.md), and a printed PASS/FAIL. The sha256 match is recorded in
+#         results/baseline-verification/2026-11-15-data-provenance/README.md.
 # Run:    Rscript R/convert_jirka_aug5.R          (or: make provenance)
 
 args <- commandArgs(trailingOnly = TRUE)

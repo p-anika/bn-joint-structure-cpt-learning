@@ -2,7 +2,7 @@
 a `.bnsl` score file.
 
 Input:  a log saved with `gobnilp -f file.bnsl -s tools/gobnilp/gobnilp.set | tee <log>`,
-        e.g. `results/phase-1/gobnilp-std-run.log`.
+        e.g. `results/baseline/2026-09-07-structures/gobnilp-std-run.log`.
 Output: a dict {child: [parents]} for every variable.
 
 Why the log and not `bi.mat`: this GOBNILP version ignores the `adjacencymatrix` setting in
@@ -17,7 +17,7 @@ family is chosen, and `obj` is its local BIC score. Further down the log repeats
 its own line (`a1:-a19   1  (obj:0)`); those have no braces and are ignored.
 
 `read_bnsl_scores` reads the score file GOBNILP was given (made by scoring2a plus
-`scripts/add_bnsl_header.sh`), so that any family's scoring2a BIC can be looked up (step 1.5.4).
+`scripts/add_bnsl_header.sh`), so that any family's scoring2a BIC can be looked up (BIC comparison).
 """
 
 import re

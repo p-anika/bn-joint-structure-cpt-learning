@@ -7,4 +7,4 @@ link here for the proof. Each file has a status line: draft → checked by Anika
 |---|---|
 | [`one-parent-mlr-equals-std.md`](one-parent-mlr-equals-std.md) | Lemma: with at most one parent (and no empty cell), MLR and STD have the same maximized log-likelihood, parameter count and BIC. Draft. |
 
-Pruning rules for the joint score (Phase 3) will be added here.
+Pruning rules for the joint score (pruning theory) will be added here.

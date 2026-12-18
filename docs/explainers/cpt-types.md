@@ -48,7 +48,7 @@ are chosen together. Every number in Phases 1–4 comes from these three formula
 ## 3. Worked example from our data
 
 Node **a1** with parents **a19, a27** (GOBNILP structure; numbers from
-`results/phase-1.5/1.5.1-gobnilp-tie-fix/cpt-type-summary.csv`). N = 1661, so one parameter costs
+`results/baseline-verification/2026-11-16-cpt-types-exact/cpt-type-summary.csv`). N = 1661, so one parameter costs
 log(1661)/2 = 3.7076.
 
 | Type | Log-likelihood | Parameters | Penalty | BIC |
@@ -82,13 +82,13 @@ ordered effect OLR describes with one slope.
 - **"MLR is logistic regression, so it's an approximation."** For 0 or 1 parents it is not: it
   is exactly the STD model written differently (explainer [one-parent MLR = STD](one-parent-mlr-equals-std.md)). It only becomes restrictive at
   2+ parents.
-- **"OLR treats the *parents* as ordered too."** In our coding, yes: parents enter as the numbers
+- **"OLR treats the *parents* as ordered too."** In my coding, yes: parents enter as the numbers
   −1, 0, +1 with one slope, so "0 is halfway between −1 and +1" is assumed. The paper's
   parameter count (k−1)+n implies this coding, but it is still to be confirmed with Jirka
   (decision 8; Email #3).
 - **"STD can never win with 2 parents."** It can, if the parents interact strongly. In our data
   it never did (in Table 2 neither), but that is a property of the data, not a rule.
-- **"OLR without parents."** It would equal STD; we don't fit it (score −∞, decision 9).
+- **"OLR without parents."** It would equal STD, so it isn't fitted (score −∞, decision 9).
 - **"Higher BIC is worse."** In this project BIC is the log-likelihood *minus* a penalty, so all
   values are negative and the one closest to zero wins.
 

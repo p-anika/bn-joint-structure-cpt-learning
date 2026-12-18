@@ -1,15 +1,16 @@
-"""Step 1.5.4, part 2: the four network BICs, and a per-family cross-check of three BIC programs.
+"""BIC comparison, part 2: the four network BICs, and a per-family cross-check of three BIC
+programs.
 
-Inputs:  the CPT-type CSVs of steps 1.5.1 (GOBNILP structure) and 1.5.2 (hc structure);
+Inputs:  the CPT-type CSVs of the exact (GOBNILP) and the hc structure;
          bnlearn's per-node table-only BIC (made by R/score_bnlearn_bic.R); the scoring2a
          score file GOBNILP searched (data/processed/bn-data-44-bic-fixed.bnsl); the GOBNILP log.
-Outputs (default folder results/phase-1.5/1.5.4-bic-comparison/):
+Outputs (default folder results/baseline-verification/2026-11-16-bic-comparison/):
          bic-comparison.csv   one row per structure: table-only BIC by Python, bnlearn and
                               scoring2a, two-stage BIC, and the gain of two-stage over table-only
          bic-crosscheck.csv   one row per (structure, node): the STD BIC by each program and
                               the differences from Python
          The console shows the four numbers, the differences, and the check below.
-Run:     python scripts/compare_bic.py          (normally via `make phase-1.5`)
+Run:     python scripts/compare_bic.py          (normally via `make baseline-verification`)
 
 Check: GOBNILP's table-only BIC must be >= hc's, because GOBNILP finds the BIC-optimal
 structure for standard tables. If not, the script exits with an error (exit code 1).
@@ -32,13 +33,13 @@ from bnjoint.network_scores import crosscheck_std_bic, table_only_bic, two_stage
 def main() -> None:
     """Compute the four BICs and the cross-check, write both CSVs, run the >= check."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--gobnilp-summary", type=Path, default=config.STEP151_CPT_SUMMARY)
-    parser.add_argument("--hc-summary", type=Path, default=config.STEP152_CPT_SUMMARY)
-    parser.add_argument("--bnlearn", type=Path, default=config.STEP154_BNLEARN_BY_NODE)
+    parser.add_argument("--gobnilp-summary", type=Path, default=config.CPT_EXACT_SUMMARY)
+    parser.add_argument("--hc-summary", type=Path, default=config.CPT_HC_SUMMARY)
+    parser.add_argument("--bnlearn", type=Path, default=config.BNLEARN_BIC_BY_NODE)
     parser.add_argument("--bnsl", type=Path, default=config.BNSL_FILE)
-    parser.add_argument("--gobnilp-log", type=Path, default=config.PHASE1_GOBNILP_LOG)
+    parser.add_argument("--gobnilp-log", type=Path, default=config.BASELINE_GOBNILP_LOG)
     parser.add_argument("--varnames", type=Path, default=config.VARNAMES_FILE)
-    parser.add_argument("--out-dir", type=Path, default=config.STEP154_DIR)
+    parser.add_argument("--out-dir", type=Path, default=config.BIC_DIR)
     args = parser.parse_args()
 
     varnames = args.varnames.read_text().split()

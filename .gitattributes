@@ -3,7 +3,7 @@
 # way on every computer.
 * text=auto eol=lf
 
-# Jirka's originals are kept EXACTLY as received, CRLF included (CLAUDE.md: data/raw is
+# Jirka's originals are kept EXACTLY as received, CRLF included (CONTRIBUTING.md: data/raw is
 # read-only; checksums in data/raw/README.md). "-text" tells git never to touch their bytes.
 data/raw/** -text
 tools/scoring2a/scoring2a.c -text

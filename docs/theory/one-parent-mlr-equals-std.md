@@ -1,6 +1,6 @@
 # Lemma: with at most one parent, MLR and STD have the same BIC
 
-Status: **draft** (written by Claude, 2026-11-16; to be checked by Anika, then Jirka). Intuition
+Status: **draft** (2026-11-16; to be checked by Anika, then Jirka). Intuition
 and a worked example from our data: [explainer](../explainers/one-parent-mlr-equals-std.md).
 Notation follows [vomlel2026](../references.md#vomlel2026), Sec. 2–3.
 
@@ -10,8 +10,8 @@ This is a special case of a standard result in statistics: a *saturated* model, 
 parameter for every probability it must estimate, reproduces the observed relative
 frequencies. Multinomial logistic regression with one fully dummy-coded categorical predictor
 is saturated in this sense, so its maximum-likelihood fit equals the STD table. The statement
-and proof below were written for this project (first noticed by Anika in Phase 1, written out
-by Claude), not taken from a source, but the fact itself is not new.
+and proof below were written for this project (first noticed by Anika in the baseline work), not taken
+from a source, but the fact itself is not new.
 
 - **In the paper:** present it as a remark or observation with a textbook reference, not as a
   contribution. It explains why Table 2 has STD on every 1-parent node, why CPT types need a tie
@@ -81,16 +81,16 @@ the marginal frequencies. Both have k − 1 parameters. ∎
 - **Zero counts.** If some N(x_p, j) = 0 while N(x_p) > 0, the STD maximum has θ*(j | x_p) = 0,
   which MLR can only approach as a coefficient tends to −∞. The *supremum* of LL_MLR still equals
   LL_STD, but no finite maximizer exists. An optimizer then stops at a large finite coefficient,
-  with an LL slightly below LL_STD, and may report non-convergence. None of our 0-/1-parent
+  with an LL slightly below LL_STD, and may report non-convergence. None of the 0-/1-parent
   families in Phases 1–1.5 has a zero cell (explainer, §5).
 - **Two or more parents.** The equality breaks: with n = 2, STD has (k−1)·k² = 18 parameters and
   MLR (k−1)·(1 + 2(k−1)) = 10 (k = 3). MLR's log-odds are a sum of one term per parent, so it
   cannot represent interactions; it is a proper sub-model and LL_MLR ≤ LL_STD, usually strictly.
-- **Numerically,** the two BICs differ only by floating-point error (sizes on our data:
-  [phase-1.5.md](../reports/phase-1.5.md#151-gobnilp-structure)). That is why CPT types are
+- **Numerically,** the two BICs differ only by floating-point error (sizes on this data:
+  [baseline-verification report](../reports/baseline-verification.md#cpt-types-on-the-exact-structure-2026-11-16)). That is why CPT types are
   compared with a tolerance (decision 55).
 - **Use for joint scoring.** For parent sets of size 0 or 1, BIC_MLR need not be computed: it
   equals BIC_STD, and the tie rule picks STD anyway. Only BIC_STD and (for one parent) BIC_OLR are
   needed.
 - **OLR is different.** With one parent OLR has (k−1) + 1 = k parameters, fewer than (k−1)·k for
-  k ≥ 3, so it is a genuine restriction and can win (d7 and d10 in our data).
+  k ≥ 3, so it is a genuine restriction and can win (d7 and d10 in this data).

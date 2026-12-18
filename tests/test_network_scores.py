@@ -1,8 +1,8 @@
-"""Tests for `bnjoint.network_scores` (step 1.5.4): whole-network BIC from per-node results,
+"""Tests for `bnjoint.network_scores` (BIC comparison): whole-network BIC from per-node results,
 and the per-node cross-check between implementations.
 
 Run with `make test` (or `pytest tests/test_network_scores.py -v`). The small examples are
-made up; the last tests read the real step 1.5.1 / 1.5.2 CSVs.
+made up; the last tests read the real CPT-type CSVs of both structures.
 """
 
 import math
@@ -66,10 +66,11 @@ def test_crosscheck_table(summary) -> None:
 
 
 def test_real_two_stage_totals() -> None:
-    """The step 1.5.1 / 1.5.2 CSVs give the Phase 1 two-stage total (-64249.31) for GOBNILP,
+    """The CPT-type CSVs of both structures give the reported two-stage total (-64249.31) for
+    GOBNILP,
     and table-only(GOBNILP) >= table-only(hc), as it must: GOBNILP is optimal for STD."""
-    gob = pd.read_csv(config.STEP151_CPT_SUMMARY, keep_default_na=False)
-    hc = pd.read_csv(config.STEP152_CPT_SUMMARY, keep_default_na=False)
+    gob = pd.read_csv(config.CPT_EXACT_SUMMARY, keep_default_na=False)
+    hc = pd.read_csv(config.CPT_HC_SUMMARY, keep_default_na=False)
     assert ns.table_only_bic(gob) == pytest.approx(-64837.738627, abs=1e-5)
     assert ns.two_stage_bic(gob) == pytest.approx(-64249.31, abs=0.005)
     assert ns.table_only_bic(gob) >= ns.table_only_bic(hc)

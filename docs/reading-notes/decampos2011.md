@@ -9,7 +9,7 @@ Bayesian networks using constraints", *JMLR* 12 (2011), 663–689. Read from the
 Exact structure learning needs the score of every candidate parent set of every variable, a
 cache of up to n·2^(n−1) entries. The paper derives properties of decomposable scores (BIC/AIC
 and BD) that let most entries be skipped **without losing global optimality**. It also gives a
-branch-and-bound search with structural constraints, which we don't use.
+branch-and-bound search with structural constraints, which I don't use.
 
 ## Key result in plain words
 
@@ -29,14 +29,14 @@ BIC).
   score. [de Campos et al. 2018](decampos2018.md) (footnote 1) note that t_i here should include
   the weight w. Their Lemma 3 is the corrected statement, BIC(X|Π) ≥ Pen(X|Π*).
 
-## What our project reuses or extends
+## What my project reuses or extends
 
-- **Reuses:** Theorem 4 (with w) is the pruning that produced our Phase 1 STD scores, through
-  `scoring2a` ([code-guide/scoring2a.md](../code-guide/scoring2a.md)). Lemma 1 is safe for our
+- **Reuses:** Theorem 4 (with w) is the pruning that produced my baseline STD scores, through
+  `scoring2a` ([code-guide/scoring2a.md](../code-guide/scoring2a.md)). Lemma 1 is safe for my
   joint score as it stands: it only compares final scores, whatever CPT type produced them.
 - **Extends:** Theorem 4's argument needs only "LL ≤ 0" and "the penalty of a superset is at
   least that of the subset". For a joint score that keeps the best of three CPT types, the
   smallest possible penalty of a superset is OLR's. A joint version of the bound would replace
   t_i(Π′)·w with that smallest penalty: weaker, but possibly still safe. This is a lead for
-  Phase 3, **not a result**: it needs a proof and a GOBNILP same-optimum test before it is called
-  safe (CLAUDE.md).
+  pruning theory, **not a result**: it needs a proof and a GOBNILP same-optimum test before it is called
+  safe (CONTRIBUTING.md).

@@ -27,36 +27,38 @@ RESULTS: Path = REPO_ROOT / "results"
 BN_DATA_CSV: Path = DATA_RAW / "BN-data.csv"
 DAT_FILE: Path = DATA_PROCESSED / "bn-data-44.dat"  # scoring2a input
 VARNAMES_FILE: Path = DATA_PROCESSED / "bn-data-44-varnames.txt"
-# scoring2a's local BIC scores with the header GOBNILP needs (made by `make phase-1`)
+# scoring2a's local BIC scores with the header GOBNILP needs (made by `make baseline`)
 BNSL_FILE: Path = DATA_PROCESSED / "bn-data-44-bic-fixed.bnsl"
 
-# ---- Phase 1 results ----
-PHASE1_DIR: Path = RESULTS / "phase-1"
-PHASE1_GOBNILP_LOG: Path = PHASE1_DIR / "gobnilp-std-run.log"
+# ---- baseline results (Aug-Sep 2026): the two learned structures ----
+BASELINE_DIR: Path = RESULTS / "baseline" / "2026-09-07-structures"
+BASELINE_GOBNILP_LOG: Path = BASELINE_DIR / "gobnilp-std-run.log"
 # The CPT-type CSV reported to Jirka on Sep 7, 2026 (old winner rule; History in
-# docs/reports/phase-1.md). It is no
-# longer in the working tree; git keeps it at this commit, and the regression tests read it
-# with `git show <PHASE1_CPT_SUMMARY_GIT>` to check that the BIC values never change.
-PHASE1_CPT_SUMMARY_GIT: str = "9d80757:results/phase1/cpt-type-summary.csv"
-PHASE1_HC_DAG_CSV: Path = PHASE1_DIR / "bnlearn-hc-dag.csv"  # bnlearn hill-climbing structure
+# docs/reports/baseline.md). It is no longer in the working tree; git keeps it at this commit,
+# and the regression tests read it with `git show <REPORTED_CPT_SUMMARY_GIT>` to check that the
+# BIC values never change. The path is the folder name of that time.
+REPORTED_CPT_SUMMARY_GIT: str = "9d80757:results/phase1/cpt-type-summary.csv"
+BASELINE_HC_DAG_CSV: Path = BASELINE_DIR / "bnlearn-hc-dag.csv"  # bnlearn hill-climbing structure
 
-# ---- Phase 1.5 results: results/phase-1.5/<step>-<experiment>/ ----
-PHASE15_DIR: Path = RESULTS / "phase-1.5"
-STEP151_DIR: Path = PHASE15_DIR / "1.5.1-gobnilp-tie-fix"
-STEP151_CPT_SUMMARY: Path = STEP151_DIR / "cpt-type-summary.csv"
-STEP152_DIR: Path = PHASE15_DIR / "1.5.2-hc-vs-table2"
-STEP152_CPT_SUMMARY: Path = STEP152_DIR / "cpt-type-summary-hc.csv"
-STEP152_COMPARISON: Path = STEP152_DIR / "table2-comparison.csv"
-# 1.5.3: CPDAG comparison of the two structures (Python writes the model strings, R the rest)
-STEP153_DIR: Path = PHASE15_DIR / "1.5.3-cpdag-comparison"
-STEP153_GOBNILP_MODELSTRING: Path = STEP153_DIR / "gobnilp-modelstring.txt"
-STEP153_HC_MODELSTRING: Path = STEP153_DIR / "hc-modelstring.txt"
-# 1.5.4: the four network BICs and the cross-check of three BIC implementations
-STEP154_DIR: Path = PHASE15_DIR / "1.5.4-bic-comparison"
-STEP154_BNLEARN_BY_NODE: Path = STEP154_DIR / "bnlearn-bic-by-node.csv"
-# 1.5.5: CPT types per node on the two structures, side by side
-STEP155_DIR: Path = PHASE15_DIR / "1.5.5-cpt-type-diff"
-STEP155_DIFF: Path = STEP155_DIR / "cpt-type-diff.csv"
+# ---- baseline-verification results (Nov-Dec 2026): one dated folder per experiment ----
+VERIFICATION_DIR: Path = RESULTS / "baseline-verification"
+# CPT types on the exact (GOBNILP) structure, with the tie rule and convergence check
+CPT_EXACT_DIR: Path = VERIFICATION_DIR / "2026-11-16-cpt-types-exact"
+CPT_EXACT_SUMMARY: Path = CPT_EXACT_DIR / "cpt-type-summary.csv"
+# CPT types on the hill-climbing structure, compared with Table 2 of the paper
+CPT_HC_DIR: Path = VERIFICATION_DIR / "2026-11-16-cpt-types-hc-vs-table2"
+CPT_HC_SUMMARY: Path = CPT_HC_DIR / "cpt-type-summary-hc.csv"
+TABLE2_COMPARISON: Path = CPT_HC_DIR / "table2-comparison.csv"
+# CPDAG comparison of the two structures (Python writes the model strings, R the rest)
+CPDAG_DIR: Path = VERIFICATION_DIR / "2026-11-16-cpdag-comparison"
+GOBNILP_MODELSTRING: Path = CPDAG_DIR / "gobnilp-modelstring.txt"
+HC_MODELSTRING: Path = CPDAG_DIR / "hc-modelstring.txt"
+# the four network BICs and the cross-check of three BIC implementations
+BIC_DIR: Path = VERIFICATION_DIR / "2026-11-16-bic-comparison"
+BNLEARN_BIC_BY_NODE: Path = BIC_DIR / "bnlearn-bic-by-node.csv"
+# CPT types per node on the two structures, side by side
+TYPE_DIFF_DIR: Path = VERIFICATION_DIR / "2026-11-16-cpt-type-diff"
+TYPE_DIFF_CSV: Path = TYPE_DIFF_DIR / "cpt-type-diff.csv"
 
 # ---- published reference tables (data/reference/README.md) ----
 KYBERNETIKA_TABLE2: Path = DATA_REFERENCE / "kybernetika-table2.csv"  # Vomlel 2026, Table 2
@@ -65,16 +67,16 @@ KYBERNETIKA_TABLE2: Path = DATA_REFERENCE / "kybernetika-table2.csv"  # Vomlel 2
 K_STATES: int = 3  # every variable has 3 states (-1, 0, 1); paper Sec. 4.1
 DATA_VALUES: tuple[int, ...] = (-1, 0, 1)  # the values allowed in BN-data.csv
 
-# ---- CPT-type winner rule (CLAUDE.md conventions; decision log, step 1.5.1) ----
+# ---- CPT-type winner rule (CONTRIBUTING.md conventions; decision log entry 55) ----
 # Two BIC scores closer than TIE_TOLERANCE count as equal. 1e-6 is far above floating-point
 # noise in a sum of ~1661 terms (about 1e-12) and far below any real difference between types
-# (margins: docs/reports/phase-1.5.md, section 1.5.2).
+# (margins: docs/reports/baseline-verification.md, section on the hill-climbing structure).
 TIE_TOLERANCE: float = 1e-6
 # Among tied types, the first in this list wins: the simplest model first. STD before OLR
 # before MLR, because a tie means the data cannot tell them apart (explainer `cpt-types.md`).
 TIE_ORDER: tuple[str, ...] = ("STD", "OLR", "MLR")
 
-# ---- scoring2a settings used in Phase 1 (decision log entry 5) ----
+# ---- scoring2a settings used for the baseline (decision log entry 5) ----
 # Kept here for documentation and for Python code that needs them; the Makefile passes the
 # same values to scoring2a on its command line (ALPHA and PALIM there).
 SCORING_ALPHA: int = 1  # 1 = the true BIC penalty (scoring-how-to-use-it.txt)
