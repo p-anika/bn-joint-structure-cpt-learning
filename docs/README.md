@@ -5,9 +5,10 @@ state; git keeps old versions. The history of what changed and why is in `decisi
 `experiment-log.md` (append-only), in each report's "What we tried that didn't work" section,
 and, for reported numbers that changed, in the report's History section.
 
-**New here?** Read the [glossary](glossary.md) for terms, then
-[`code-guide/ARCHITECTURE.md`](code-guide/ARCHITECTURE.md) for the map, the
-[explainers](explainers/README.md) in their reading order, and the reports.
+**New here?** Read the [explainers](explainers/README.md) in their reading order (the
+[glossary](glossary.md) defines single terms), then
+[`code-guide/ARCHITECTURE.md`](code-guide/ARCHITECTURE.md) for the map of the code, then the
+reports.
 
 ## Which document does what
 

@@ -25,10 +25,12 @@ def _rscript(*args: str) -> subprocess.CompletedProcess:
 
 
 def test_r_unit_tests_pass() -> None:
+    """The R unit tests on tiny hand-made networks all pass (the R script prints OK)."""
     assert _rscript("R/tests/test_compare_structures.R").stdout.strip().endswith("OK")
 
 
 def test_r_comparison_reproduced(tmp_path) -> None:
+    """Re-running the R comparison reproduces the committed step 1.5.3 CSVs byte for byte."""
     _rscript(
         "R/compare_structures.R",
         str(config.STEP153_DIR),

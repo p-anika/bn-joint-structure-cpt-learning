@@ -5,9 +5,10 @@
 # is newer than the target, so a second `make phase-1` does nothing unless something changed.
 # `make -B phase-1` forces everything to be rebuilt. Walkthrough: docs/code-guide/ARCHITECTURE.md.
 #
-# Output folders can be redirected, which is how the reorganization was checked without
-# overwriting the reported files:
-#   make phase-1 PROCESSED=/tmp/check/processed OUT=/tmp/check/phase-1
+# Output folders can be redirected, to check that everything rebuilds without touching the
+# reported files. Redirect BOTH folders; a redirected run then writes nothing inside the repo
+# (with PROCESSED redirected, even the compiled scoring2a goes there; decision 75):
+#   make -B phase-1 PROCESSED=<scratch>/p OUT=<scratch>/r
 
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c   # a pipeline (cmd | tee log) fails if cmd fails, not only tee
@@ -20,7 +21,8 @@ GOBNILP   ?= gobnilp
 CXX       ?= g++
 
 # derived data files / Phase 1 results / GOBNILP smoke-test results
-PROCESSED ?= data/processed
+DEFAULT_PROCESSED := data/processed
+PROCESSED ?= $(DEFAULT_PROCESSED)
 OUT       ?= results/phase-1
 OUT24     ?= results/test-data24
 # Phase 1.5 results, one folder per experiment (results/phase-1.5/README.md)
@@ -31,7 +33,16 @@ ALPHA := 1
 PALIM := 9
 
 RAW       := data/raw
-SCORING2A := tools/scoring2a/scoring2a
+# The compiled scoring program. Normally next to its source; when PROCESSED is redirected (a check
+# run), it is built inside the redirected folder instead. Otherwise `make -B` would recompile the
+# repo's copy, which makes the repo's own score file look out of date, so the next plain
+# `make phase-1` would re-score and rerun GOBNILP inside the repo (decision 75).
+# Can still be set by hand: make phase-1 SCORING2A=/path/to/scoring2a
+ifeq ($(PROCESSED),$(DEFAULT_PROCESSED))
+SCORING2A ?= tools/scoring2a/scoring2a
+else
+SCORING2A ?= $(PROCESSED)/bin/scoring2a
+endif
 GOB_SET   := $(abspath tools/gobnilp/gobnilp.set)
 
 DAT       := $(PROCESSED)/bn-data-44.dat
@@ -65,6 +76,7 @@ help:   ## list the targets
 scoring2a: $(SCORING2A)   ## build de Campos's scoring program from source
 # $@ = the target, $< = the first prerequisite (the compile command is from de Campos's note)
 $(SCORING2A): tools/scoring2a/scoring2a.c
+	@mkdir -p $(dir $@)
 	$(CXX) -O2 -o $@ $< -lm
 
 # ---------------------------------------------------------------- Phase 1

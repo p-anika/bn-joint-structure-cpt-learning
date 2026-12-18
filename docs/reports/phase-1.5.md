@@ -1,16 +1,20 @@
 # Phase 1.5 report: checking the baseline
 
-**Summary for Jirka.** We verified our data and pipeline, and our CPT-type fitting reproduces
-your Table 2 exactly (19/22/3 on the hill-climbing structure); on the exact GOBNILP structure it
-gives 16/24/4. The exact structure beats hill-climbing by 69.80 in table-only BIC
-(−64837.74 vs −64907.53) and by 136.46 in two-stage BIC (−64249.31 vs −64385.77), and the two
-CPDAGs differ substantially (SHD 38; no reversed edge is a mere equivalent reversal). CPT types
-differ on 9 nodes, all of them nodes whose parent sets differ, so every type difference comes
-from the structure.
+**Summary for Jirka.** We confirmed that `BN-data.csv` is exactly your conversion of the survey
+data and that every Phase 1 number rebuilds from it, fixed a tie-breaking bug in the CPT-type
+choice (16 STD / 24 MLR / 4 OLR on the exact structure, not the 10/30/4 reported in September),
+and showed that our fitting code reproduces your Table 2 exactly on the hill-climbing structure
+(19/22/3, the same type on all 44 nodes). The exact GOBNILP structure beats hill-climbing by
+69.80 in table-only BIC (−64837.74 vs −64907.53) and by 136.46 in two-stage BIC (−64249.31 vs
+−64385.77), and the two structures really differ: SHD 38 between the CPDAGs, and none of the 15
+reversed arrows is a mere Markov-equivalent reversal. CPT types differ on 9 nodes, all of them
+nodes whose parent sets differ, so the baseline is verified and every difference between the two
+models comes from the structure search, which is what joint learning (Phase 2) changes.
 
-Status: steps 1.5.0–1.5.5 done (2026-11-15/16); 1.5.6–1.5.7 to come. Decisions: entries 12–15,
-45, 55–62 and 69–73 in `docs/decision-log.md`. Runs: `docs/experiment-log.md`. Repository work done in
-the same phase (moves, package, Makefile): [infrastructure.md](infrastructure.md).
+Status: **complete.** Steps 1.5.0–1.5.5 (2026-11-15/16) are reported below. Steps 1.5.6–1.5.7
+(README, cleanup, explainers; 2026-12-17) were documentation work, recorded in
+[infrastructure.md](infrastructure.md) with the other repository work of this phase. Decisions:
+entries 12–15, 45, 55–62 and 69–75 in `docs/decision-log.md`. Runs: `docs/experiment-log.md`.
 
 ## 1.5.0 Data and reproducibility
 
@@ -25,9 +29,10 @@ the same phase (moves, package, Makefile): [infrastructure.md](infrastructure.md
 ### Rebuild from the raw data
 
 `make -B phase-1 PROCESSED=<scratch>/p OUT=<scratch>/r`, with every derived file deleted and
-scoring2a recompiled, compared with the committed files. Done twice: on 2026-11-15 (after the
-repository reorganization, 12 min 45 s) and on 2026-11-16 (after the Makefile change of step
-1.5.1). Both times:
+scoring2a recompiled, compared with the committed files. Done four times: on 2026-11-15 (after
+the repository reorganization, 12 min 45 s), twice on 2026-11-16 (after the Makefile change of
+step 1.5.1, and after the code of steps 1.5.3–1.5.5), and on 2026-12-17 (at the end of the phase,
+8 min 38 s). Every time:
 
 | File | Result |
 |---|---|

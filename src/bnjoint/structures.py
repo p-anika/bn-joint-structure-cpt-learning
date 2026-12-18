@@ -161,6 +161,10 @@ def diff_cpt_types(
     b_by_var = b.set_index("variable")  # look rows of b up by variable name
 
     def as_set(cell: str) -> set[str]:
+        """Turn a ";"-separated parents cell into a set of names.
+
+        Example: "a19;a27" -> {"a19", "a27"}; "" (no parents) -> set().
+        """
         return {p for p in cell.split(";") if p}  # "" (no parents) -> empty set
 
     rows = []

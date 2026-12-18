@@ -16,6 +16,7 @@ def test_bn_data_shape_columns_values() -> None:
 
 
 def test_check_values_rejects_other_values() -> None:
+    """A value outside -1/0/1 in the data is reported as an error."""
     with pytest.raises(ValueError, match="outside"):
         io.check_values(pd.DataFrame({"a": [-1, 0, 2]}))
 

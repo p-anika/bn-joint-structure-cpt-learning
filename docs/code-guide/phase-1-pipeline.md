@@ -54,11 +54,17 @@ source .venv/bin/activate
 make phase-1                       # does only what is out of date
 make phase-1.5                     # CPT types (stage 5) on both structures + Table 2 check
 make -B phase-1                    # force everything (~20 min)
-make phase-1 PROCESSED=/tmp/p OUT=/tmp/r   # rebuild elsewhere, leaving committed files alone
+make -B phase-1 PROCESSED=/tmp/p OUT=/tmp/r   # check: rebuild everything elsewhere; the repo is not touched
 make test-data24                  # 5-second GOBNILP check on Jirka's small example
 ```
 
-A forced run rewrites `results/phase-1/gobnilp-std-run.log`. Its timing numbers always differ
+**Checking without touching the repo.** Redirect *both* `PROCESSED` and `OUT`. With `PROCESSED`
+redirected, the Makefile also builds scoring2a inside it (`<PROCESSED>/bin/scoring2a`), so
+`make -B` recompiles that copy and not `tools/scoring2a/scoring2a`. Recompiling the repo's copy
+would make the repo's score file look out of date, and the next plain `make phase-1` would
+re-score and rerun GOBNILP in place (decision 75).
+
+A forced run *in place* rewrites `results/phase-1/gobnilp-std-run.log`. Its timing numbers always differ
 from run to run; check that the objective and the `child:-{…}` lines are unchanged
 (`git diff`), and don't commit a log whose only change is timings.
 

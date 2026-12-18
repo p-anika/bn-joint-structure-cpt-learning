@@ -9,6 +9,11 @@ max(BIC_STD, BIC_MLR, BIC_OLR) and lets GOBNILP find the optimal structure for t
 score. The research contribution is new pruning rules that skip parent sets which cannot be
 optimal. The step-by-step plan is [`docs/research-plan.md`](docs/research-plan.md).
 
+**Where it stands:** Phase 1 (the two-stage baseline with an exact structure) and Phase 1.5
+(checking that baseline against the paper and comparing the exact and hill-climbing
+structures) are complete; their results are in the reports linked below. Phase 2 (joint
+scoring) is next.
+
 ## Setup
 
 Full instructions (WSL2, Python, R, SCIP, GOBNILP, scoring2a): [`docs/setup.md`](docs/setup.md).
@@ -25,7 +30,7 @@ make test-data24     # GOBNILP works: objective value -3411.597651
 
 | Phase | Command | Output | Report |
 |---|---|---|---|
-| 1: two-stage baseline structures (exact GOBNILP structure, hc comparison) | `make phase-1` (~20 min from scratch; prints `objective value -64837.738627`). Rewrites the reported `results/phase-1/` files, so for a check run it into scratch: `make -B phase-1 PROCESSED=scratch/p OUT=scratch/r` | `results/phase-1/` | [`docs/reports/phase-1.md`](docs/reports/phase-1.md) |
+| 1: two-stage baseline structures (exact GOBNILP structure, hc comparison) | `make phase-1` (~10–15 min from scratch; prints `objective value -64837.738627`). Rewrites the reported `results/phase-1/` files, so for a check run it into scratch: `make -B phase-1 PROCESSED=scratch/p OUT=scratch/r` (redirect both folders; the run then writes only inside `scratch/`, which git ignores, including its own scoring2a build, and a plain `make phase-1` afterwards still has nothing to do) | `results/phase-1/` | [`docs/reports/phase-1.md`](docs/reports/phase-1.md) |
 | 1.5: checking the baseline (data provenance, tie rule, CPT types on the GOBNILP and hc structures, hc vs. the paper's Table 2, CPDAG / BIC / CPT-type comparison of the two structures) | `make phase-1.5` (~30 s; prints 16/24/4 for GOBNILP, 19/22/3 with 44/44 nodes matching Table 2, `TRUE` for both GOBNILP cross-checks, and `Check passed: table-only BIC of GOBNILP >= hc`). Needs R with bnlearn and igraph | `results/phase-1.5/` | [`docs/reports/phase-1.5.md`](docs/reports/phase-1.5.md) |
 | later phases | added as each phase starts | | `docs/reports/phase-<n>.md` |
 
@@ -63,6 +68,8 @@ Not in git: `.venv/` (Python environment), `scratch/` (throwaway outputs such as
 `papers/` (local PDF copies of papers; never commit them, citations are in
 [`docs/references.md`](docs/references.md)).
 
-Start here if you are new: the [glossary](docs/glossary.md), then
-[`docs/code-guide/ARCHITECTURE.md`](docs/code-guide/ARCHITECTURE.md), then
-[`docs/explainers/README.md`](docs/explainers/README.md).
+Start here if you are new: the [explainers](docs/explainers/README.md) in their reading order
+(Bayesian networks → BIC → CPT types → exact search → CPDAGs → the whole pipeline), with the
+[glossary](docs/glossary.md) for single terms; then
+[`docs/code-guide/ARCHITECTURE.md`](docs/code-guide/ARCHITECTURE.md) for how the code fits
+together.

@@ -54,10 +54,12 @@ def tiny() -> pd.DataFrame:
 
 
 def test_loglik_std_tiny(tiny: pd.DataFrame) -> None:
+    """STD log-likelihood on the tiny data set equals the value worked out by hand, -2 ln 2."""
     assert cs.loglik_std(tiny, "y", ["x"]) == pytest.approx(-2 * math.log(2))
 
 
 def test_bic_std_tiny(tiny: pd.DataFrame) -> None:
+    """STD BIC on the tiny data set equals the hand value, -8 ln 2 (fit plus penalty)."""
     w = cs.penalty_weight(len(tiny))
     assert cs.bic_std(tiny, "y", ["x"], k=3, w=w) == pytest.approx(-8 * math.log(2))
 
@@ -148,6 +150,7 @@ def test_score_family_reports_convergence(tiny: pd.DataFrame) -> None:
 # ---------------------------------------------------------------- winner rule (step 1.5.1)
 # CLAUDE.md: scores within 1e-6 are tied; ties go to STD, then OLR, then MLR (simplest first).
 def test_pick_winner_takes_highest_bic() -> None:
+    """Without ties, the type with the highest BIC wins."""
     assert cs.pick_winner({"STD": -10.0, "MLR": -9.0, "OLR": -11.0}) == "MLR"
 
 
@@ -164,6 +167,7 @@ def test_tie_rule_real_phase1_case() -> None:
 
 
 def test_tie_rule_exact_three_way_tie_goes_to_std() -> None:
+    """When all three BICs are equal, the simplest type, STD, wins."""
     assert cs.pick_winner({"STD": -9.0, "MLR": -9.0, "OLR": -9.0}) == "STD"
 
 

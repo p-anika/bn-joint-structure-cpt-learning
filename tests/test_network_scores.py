@@ -30,10 +30,12 @@ def summary() -> pd.DataFrame:
 
 
 def test_table_only_bic_is_sum_of_std(summary) -> None:
+    """Table-only BIC is the sum of the bic_std column (-10 + -20 = -30)."""
     assert ns.table_only_bic(summary) == -30.0
 
 
 def test_two_stage_bic_is_sum_of_winners(summary) -> None:
+    """Two-stage BIC is the sum of each node's winning BIC (-10 + -18.5 = -28.5)."""
     assert ns.two_stage_bic(summary) == -28.5
 
 
@@ -43,6 +45,7 @@ def test_two_stage_never_below_table_only(summary) -> None:
 
 
 def test_crosscheck_table(summary) -> None:
+    """The three-way cross-check table has the right columns, differences and missing values."""
     table = ns.crosscheck_std_bic(
         summary,
         bnlearn={"x": -10.0 + 1e-10, "y": -20.0},

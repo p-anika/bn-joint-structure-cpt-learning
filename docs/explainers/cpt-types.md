@@ -1,7 +1,7 @@
 # The three CPT types: STD, MLR, OLR
 
-Prerequisites: what a [Bayesian network](../glossary.md#bayesian-network) is and what
-[BIC](../glossary.md#bic) is (explainers planned). Short versions: in a Bayesian network every variable (node) has a set of
+Prerequisites: what a Bayesian network is ([explainer](bayesian-networks.md)) and what BIC is
+([explainer](bic.md)). Short versions: in a Bayesian network every variable (node) has a set of
 *parents*, and the network stores, for each node, the probabilities of its states given every
 combination of its parents' states. BIC = log-likelihood − (log N / 2) × (number of free
 parameters); higher is better.

@@ -19,6 +19,7 @@ a1:-a27                                             1 \t(obj:0)
 
 
 def test_parses_families_including_empty_parent_set() -> None:
+    """Parent sets are read from the log, including a node with no parents (d11:-{})."""
     parents = parse_parent_sets(SAMPLE_LOG, ["a1", "a3", "d11"])
     assert parents == {"a1": ["a19", "a27"], "a3": ["a4"], "d11": []}
 
@@ -31,11 +32,13 @@ def test_arc_lines_are_ignored() -> None:
 
 
 def test_variable_missing_from_log_raises() -> None:
+    """A variable with no line in the log is an error, not a silent empty parent set."""
     with pytest.raises(ValueError, match="d14"):
         parse_parent_sets(SAMPLE_LOG, ["a1", "a3", "d11", "d14"])
 
 
 def test_unknown_variable_in_log_raises() -> None:
+    """A log line for a variable not in the names list is an error."""
     with pytest.raises(ValueError, match="d11"):
         parse_parent_sets(SAMPLE_LOG, ["a1", "a3"])
 
@@ -78,6 +81,7 @@ def test_read_bnsl_scores() -> None:
 
 
 def test_read_bnsl_scores_checks_names_line() -> None:
+    """Reading a .bnsl file fails if its header names differ from the expected names."""
     with pytest.raises(ValueError):
         read_bnsl_scores(SAMPLE_BNSL, ["x", "y", "w"])
 
@@ -94,9 +98,11 @@ def test_gobnilp_families_are_in_the_score_file() -> None:
 
 
 def test_parse_objective() -> None:
+    """GOBNILP's objective value is read from the log as a number."""
     assert parse_objective(SAMPLE_LOG) == -64837.738627
 
 
 def test_parse_objective_missing_raises() -> None:
+    """A log without an objective line (e.g. an unfinished run) is an error."""
     with pytest.raises(ValueError):
         parse_objective("a3:-{a4}  1 (obj:-1)")

@@ -96,6 +96,20 @@ Intelligence Research* 58, 2017, pp. 185–229.
   volume, pages, year; confirmed by Anika 2026-11-16). The DOI is deliberately left out (not
   given there, not checked).
 
+### jaakkola2010
+
+Tommi Jaakkola, David Sontag, Amir Globerson, Marina Meila. Learning Bayesian network structure
+using LP relaxations. In: *Proceedings of the 13th International Conference on Artificial
+Intelligence and Statistics (AISTATS 2010)*, Journal of Machine Learning Research: Workshop and
+Conference Proceedings, vol. 9, 2010, pp. 358–365.
+
+- **Use here:** origin of the *cluster constraints* that GOBNILP uses to rule out cycles, as
+  credited in the GOBNILP manual. Cited in the
+  [GOBNILP explainer](explainers/gobnilp-and-exact-search.md).
+- **Verified from:** `manual/manual.bib` in the GOBNILP source (`~/tools/gobnilp/`), cited in
+  `manual/manual.tex` (acknowledgements and the "DAG cluster constraint parameters" section).
+  **Unverified:** the paper itself (no copy in `papers/`) and its DOI.
+
 ### koller2009
 
 Daphne Koller, Nir Friedman. *Probabilistic Graphical Models: Principles and Techniques.* MIT

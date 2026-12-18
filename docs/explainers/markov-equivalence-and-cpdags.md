@@ -34,7 +34,9 @@ There are two reasons an arrow becomes compelled:
 - it is part of a v-structure (reversing it would destroy the v-structure); or
 - reversing it would *create* a new v-structure, or a cycle. Example: if X → Z is compelled,
   Z — W is an edge, and X and W are not joined, then the edge must be Z → W. The direction
-  W → Z would make a new v-structure X → Z ← W.
+  W → Z would make a new v-structure X → Z ← W. This example is the first of the **Meek
+  rules**, the orientation rules that are applied, after the v-structures, until no more
+  edges can be oriented.
 
 ## 2. Why it matters in this project
 

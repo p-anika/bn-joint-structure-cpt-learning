@@ -7,7 +7,7 @@ driven by a Makefile, and external programs (SCIP, GOBNILP) are built outside th
 The research checks made along the way (data provenance, full rebuild) are in
 [phase-1.5.md §1.5.0](phase-1.5.md#150-data-and-reproducibility).
 
-Work done in Phase 1.5 (2026-11-15/16). The reasons for each choice are in
+Work done in Phase 1.5 (2026-11-15/16 and 2026-12-17). The reasons for each choice are in
 `docs/decision-log.md`, part "Repository and process"; this report says what was done and where
 things went.
 
@@ -97,6 +97,42 @@ script in `R/tests/`, run from pytest so `make test` covers both languages (deci
 figure uses igraph, recorded in `setup.md` (decision 73). New guide:
 [`code-guide/structure-comparison.md`](../code-guide/structure-comparison.md).
 
+## Steps 1.5.6–1.5.7: cleanup and explainers (2026-12-17)
+
+What the plan's cleanup items found and what changed (decision 74):
+
+- **Already done in 1.5.0a/b:** the 23-variable outputs live in `results/test-data24/`, the old
+  notes became [phase-1.md](phase-1.md), and the TODO in `fit_cpt_types.py` is gone.
+- **Stale text fixed:** the explainers README and the CPT-types explainer still called the BIC
+  and Bayesian-network explainers "planned"; the Phase 1.5 report's status line said
+  "1.5.6–1.5.7 to come". A search of all tracked files for "planned", "TODO", "to come" and old
+  paths found nothing else. The `results/phase1/` paths that remain are inside
+  `git show <commit>:<path>` commands, where the old name is correct.
+- **Docstrings:** an automatic check (every module and function in `src/`, `scripts/` and
+  `tests/`) found 4 helper functions and 26 test functions without one. All have one now. The
+  checklist's "example" is in each script's module docstring (how to run), not in `main()`.
+- **Explainers:** three new ones (Bayesian networks, GOBNILP and exact search, the pipeline end
+  to end) and a beginner reading order in [the explainers README](../explainers/README.md). The
+  glossary gained 14 terms (e.g. factorization, cluster constraint, optimality gap, Meek rules).
+- **References:** `jaakkola2010` added. Reading notes for the six papers without a local PDF are
+  listed as missing in the [reading-notes README](../reading-notes/README.md).
+- **Checks:** `make inventory` (every tracked file listed in its folder's README), `make lint`,
+  `make test`, a link check of all Markdown files (every relative link and `#anchor`
+  resolves), and a full rebuild of Phase 1 (numbers in
+  [phase-1.5.md](phase-1.5.md#rebuild-from-the-raw-data)).
+
+## Safe check rebuilds (2026-12-17)
+
+A redirected check (`make -B phase-1 PROCESSED=<scratch>/p OUT=<scratch>/r`) now compiles
+scoring2a into `<scratch>/p/bin/` instead of `tools/scoring2a/`, so it writes nothing inside the
+repo outside the scratch folders (decision 75). Docs updated: the root README, `setup.md`, the
+[Phase 1 pipeline guide](../code-guide/phase-1-pipeline.md) and `tools/scoring2a/README.md`.
+
+Proof (experiment log, 2026-12-17): a snapshot of the timestamp of every file in the repo
+(except `.git/` and `.venv/`) before and after the forced check run showed no change other than
+the six documents edited by hand during the run. The repo's scoring2a binary kept its earlier
+timestamp, and a plain `make phase-1` afterwards ran nothing and printed −64837.738627.
+
 ## What we tried that didn't work
 
 - **GOBNILP inside the repository** (`src/gobnilp/`): git stored it as a broken "submodule"
@@ -122,6 +158,14 @@ figure uses igraph, recorded in `setup.md` (decision 73). New guide:
   and removed in `c97da60`; the regenerated files are byte-identical to them.
 - The `gobnilp.set` warning goes to stderr, so `tee` doesn't save it; SCIP's static libraries are
   built by GOBNILP's own `make` (`make -C scip libs`); both are in `setup.md` §7.
+- **The documented check command touches the repo** (2026-12-17). `make -B phase-1
+  PROCESSED=<scratch>/p OUT=<scratch>/r` writes its data and results to scratch, but `-B` also
+  recompiles `tools/scoring2a/scoring2a`, which is not redirected. The new binary is newer than
+  `data/processed/bn-data-44-bic.scores`, so the next plain `make phase-1` re-scores inside the
+  repo and would go on to rerun GOBNILP and rewrite the reported log. It was caught during
+  re-scoring and stopped. The score file was restored from git and the timestamps reordered; no
+  file content changed, and `make phase-1` then printed −64837.738627 without running anything.
+  Fixed the same day (next section, decision 75).
 
 ## Open questions
 

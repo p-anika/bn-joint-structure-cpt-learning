@@ -36,6 +36,7 @@ FLIPPED_BY_TIE_RULE = ["a13", "a15", "d6", "d11", "d12", "d13"]  # MLR -> STD
 
 @pytest.fixture(scope="module")
 def data() -> tuple[pd.DataFrame, list[str]]:
+    """The real data and the variable names, loaded once for all tests in this file."""
     return read_bn_data(config.BN_DATA_CSV), config.VARNAMES_FILE.read_text().split()
 
 
@@ -56,6 +57,10 @@ def hc_summary(data) -> pd.DataFrame:
 
 
 def _read_exact(path_or_buffer) -> pd.DataFrame:
+    """Read a CSV so that every number is exactly the float that was written.
+
+    Example: _read_exact(config.STEP151_CPT_SUMMARY) -> the 44-row data frame.
+    """
     # "round_trip" parses each number to exactly the float that was written (the default
     # parser may be off in the last bit, which would make an exact comparison fail wrongly)
     return pd.read_csv(path_or_buffer, float_precision="round_trip", keep_default_na=False)
@@ -76,12 +81,14 @@ def reported_phase1() -> pd.DataFrame:
 
 
 def test_scores_unchanged_from_phase1(gobnilp_summary, reported_phase1) -> None:
+    """All three BIC columns equal, bit for bit, the CSV reported to Jirka in Phase 1."""
     old = reported_phase1
     new = gobnilp_summary[SCORE_COLUMNS]
     pd.testing.assert_frame_equal(new, old[SCORE_COLUMNS].astype(new.dtypes), check_exact=True)
 
 
 def test_tie_rule_changes_exactly_six_winners(gobnilp_summary, reported_phase1) -> None:
+    """The tie rule changes exactly the six expected winners, all from MLR to STD."""
     old = reported_phase1
     changed = gobnilp_summary["winner"] != old["winner"]
     assert gobnilp_summary.loc[changed, "variable"].tolist() == FLIPPED_BY_TIE_RULE
@@ -90,6 +97,7 @@ def test_tie_rule_changes_exactly_six_winners(gobnilp_summary, reported_phase1) 
 
 
 def test_gobnilp_split_16_24_4(gobnilp_summary) -> None:
+    """The GOBNILP structure gives 16 STD / 24 MLR / 4 OLR."""
     assert gobnilp_summary["winner"].value_counts().to_dict() == {"MLR": 24, "STD": 16, "OLR": 4}
 
 
@@ -102,6 +110,7 @@ def test_all_fits_converged(gobnilp_summary, hc_summary) -> None:
 
 
 def test_gobnilp_output_file_reproduced(gobnilp_summary, tmp_path) -> None:
+    """Re-fitting the GOBNILP structure reproduces the committed 1.5.1 CSV byte for byte."""
     out = tmp_path / "cpt.csv"
     gobnilp_summary.to_csv(out, index=False)
     assert out.read_bytes() == config.STEP151_CPT_SUMMARY.read_bytes()
@@ -117,6 +126,7 @@ def test_hc_matches_kybernetika_table2(hc_summary) -> None:
 
 
 def test_hc_output_file_reproduced(hc_summary, tmp_path) -> None:
+    """Re-fitting the hc structure reproduces the committed 1.5.2 CSV byte for byte."""
     out = tmp_path / "cpt.csv"
     hc_summary.to_csv(out, index=False)
     assert out.read_bytes() == config.STEP152_CPT_SUMMARY.read_bytes()

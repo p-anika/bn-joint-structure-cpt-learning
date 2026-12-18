@@ -22,10 +22,12 @@ def adj_csv(tmp_path):
 
 
 def test_read_adjacency_csv(adj_csv) -> None:
+    """An adjacency CSV (row = parent, column = child) becomes the right parent lists."""
     assert st.read_adjacency_csv(adj_csv, ["a", "b", "c"]) == {"a": [], "b": [], "c": ["a", "b"]}
 
 
 def test_read_adjacency_csv_rejects_wrong_names(adj_csv) -> None:
+    """An adjacency CSV whose names differ from the expected names is an error."""
     with pytest.raises(ValueError):
         st.read_adjacency_csv(adj_csv, ["a", "b", "x"])
 
@@ -39,6 +41,7 @@ def test_read_reference_table(tmp_path) -> None:
 
 
 def test_read_reference_table_checks_n_parents(tmp_path) -> None:
+    """A reference row whose n_parents disagrees with its parents list is an error."""
     path = tmp_path / "ref.csv"
     path.write_text("variable,n_parents,parents,cpt_type\nc,1,a;b,MLR\n")
     with pytest.raises(ValueError):
@@ -75,6 +78,7 @@ def test_to_bnlearn_modelstring() -> None:
 
 
 def test_to_bnlearn_modelstring_needs_every_node() -> None:
+    """A model string cannot be made if a node has no parent entry."""
     with pytest.raises(ValueError):
         st.to_bnlearn_modelstring({"a": []}, ["a", "b"])
 
@@ -123,6 +127,7 @@ def test_diff_cpt_types() -> None:
 
 
 def test_diff_cpt_types_needs_same_variables() -> None:
+    """Two summaries with different variables cannot be compared."""
     a = pd.DataFrame({"variable": ["x"], "parents": [""], "winner": ["STD"]})
     b = pd.DataFrame({"variable": ["y"], "parents": [""], "winner": ["STD"]})
     with pytest.raises(ValueError):

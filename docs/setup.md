@@ -250,5 +250,5 @@ which gobnilp && readlink -f $(which gobnilp)           # ~/tools/gobnilp/bin/go
 Rscript -e 'library(bnlearn)'               # no error
 make test                                   # all tests pass
 make test-data24                            # objective value -3411.597651
-make -B phase-1 PROCESSED=scratch/p OUT=scratch/r   # from scratch, ~15 min: objective value -64837.738627
+make -B phase-1 PROCESSED=scratch/p OUT=scratch/r   # from scratch, ~10-15 min: objective value -64837.738627 (writes only to scratch/)
 ```

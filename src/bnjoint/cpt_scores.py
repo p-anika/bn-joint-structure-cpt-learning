@@ -181,6 +181,9 @@ def _converged(result) -> bool:
     `mle_retvals` is a dict statsmodels fills in after fitting; its "converged" entry is True
     when the optimizer stopped because the gradient was ~0 (a maximum), and False when it
     stopped because it ran out of iterations. Missing key -> treated as not converged.
+
+    Example: for every MLR fit on our two structures, `_converged(result)` is True
+    (the `mlr_converged` column of the step 1.5.1 and 1.5.2 CSVs).
     """
     return bool(result.mle_retvals.get("converged", False))
 

@@ -34,6 +34,10 @@ def main() -> None:
     cmp.to_csv(args.out, index=False)
 
     def split(col: str) -> str:
+        """Return the STD/MLR/OLR counts of one type column as text.
+
+        Example: a column with 19 STD, 22 MLR and 3 OLR gives "19/22/3".
+        """
         counts = cmp[col].value_counts()
         return "/".join(str(counts.get(t, 0)) for t in ("STD", "MLR", "OLR"))
 

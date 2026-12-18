@@ -5,19 +5,20 @@ example with our data, where it is in the code, common confusions, and questions
 Terms are defined in one line in the [glossary](../glossary.md); explainers link to it.
 File names carry no numbers: the reading order lives only in this table.
 
-| Order | Explainer | Status |
-|---|---|---|
-| 1 | Bayesian networks | planned, step 1.5.7 |
-| 2 | [BIC: scoring a model by fit minus complexity](bic.md) | written (1.5.4) |
-| 3 | [The three CPT types: STD, MLR, OLR](cpt-types.md) | written (1.5.1) |
-| 4 | [Why one-parent MLR and STD are the same model (and the tie rule)](one-parent-mlr-equals-std.md) | written (1.5.1) |
-| 5 | GOBNILP and exact search | planned, step 1.5.7 |
-| 6 | [Markov equivalence and CPDAGs: when is a reversed arrow a real difference?](markov-equivalence-and-cpdags.md) | written (1.5.3) |
-| 7 | Pruning parent sets | planned (research plan) |
-| 8 | The non-monotone joint score | planned (research plan) |
-| 9 | Our pruning rules | planned (research plan) |
-| 10 | Running the pipeline | planned (research plan) |
-| any time | [The repo's tools: Make, package, tests, ruff, line endings, checksums](repo-tools.md) | written (1.5.0b) |
+Read 1–7 in order: each one builds on those before it (where one mentions a later idea, it
+links ahead). Number 7 ties them together by
+following one variable through the whole Phase 1 / 1.5 pipeline.
 
-Until the planned explainers exist, the closest material is the [glossary](../glossary.md),
-`docs/code-guide/` and [`docs/reports/phase-1.md`](../reports/phase-1.md).
+| Order | Explainer | Written in |
+|---|---|---|
+| 1 | [Bayesian networks: a joint distribution built from small tables](bayesian-networks.md) | step 1.5.7 |
+| 2 | [BIC: scoring a model by fit minus complexity](bic.md) | step 1.5.4 |
+| 3 | [The three CPT types: STD, MLR, OLR](cpt-types.md) | step 1.5.1 |
+| 4 | [Why one-parent MLR and STD are the same model (and the tie rule)](one-parent-mlr-equals-std.md) | step 1.5.1 |
+| 5 | [GOBNILP and exact search: finding the best structure, with a proof](gobnilp-and-exact-search.md) | step 1.5.7 |
+| 6 | [Markov equivalence and CPDAGs: when is a reversed arrow a real difference?](markov-equivalence-and-cpdags.md) | step 1.5.3 |
+| 7 | [The Phase 1 / 1.5 pipeline end to end: following one variable](pipeline-end-to-end.md) | step 1.5.7 |
+| any time | [The repo's tools: Make, package, tests, ruff, line endings, checksums](repo-tools.md) | step 1.5.0b |
+
+Explainers still to come, as the research plan reaches them: pruning parent sets, the
+non-monotone joint score, and our pruning rules (Phases 2–4).

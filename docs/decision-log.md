@@ -609,3 +609,48 @@ Conventions:
 - **Why:** bnlearn's own `graphviz.compare()` needs Bioconductor's Rgraphviz, which is not installed. A shared layout makes the two panels comparable at a glance.
 - **Alternatives considered:** Install Rgraphviz (needs approval and Bioconductor); qgraph (installed, but less control over per-edge arrowheads); Python matplotlib (no graph-layout package installed).
 - **Decided by:** Proposed by Claude, approved by Anika
+
+### 74. Steps 1.5.6–1.5.7: what the cleanup and explainers covered
+
+- **Date:** 2026-12-17
+- **Decision:** (a) Step 1.5.6: most of the plan's cleanup items had already been done in
+  1.5.0a/b (the 23-variable outputs moved to `results/test-data24/`, `baseline_reproduction_notes.md`
+  rewritten as `docs/reports/phase-1.md`, the TODO in `fit_cpt_types.py` removed). This step fixed
+  the remaining stale text (explainers still marked "planned", the Phase 1.5 status line), added the
+  missing docstrings (4 helper functions, 26 test functions), and deleted and moved nothing.
+  (b) Step 1.5.7: the plan's five explainers map to `bayesian-networks.md` (new), `bic.md`,
+  `cpt-types.md` (both existing), `gobnilp-and-exact-search.md` (new) and
+  `markov-equivalence-and-cpdags.md` (existing), without numbers in the file names (decision 66). We
+  also added `pipeline-end-to-end.md`, which follows one variable (a3) through every stage: this
+  is the plan's "Running the pipeline" explainer, written now for Phases 1–1.5. (c) The GOBNILP
+  explainer's description of the method was checked against the GOBNILP manual, because the
+  Cussens papers are not in `papers/`. The cluster constraints' origin, Jaakkola et al. 2010,
+  was added to the references, verified from the manual's bibliography. (d) No reading notes for
+  papers without a local PDF; they are listed as missing in `docs/reading-notes/README.md`.
+- **Why:** (a) The plan was written before the 1.5.0 reorganization. (b) A beginner needs the
+  basics (what a BN is, what exact search does) before the existing explainers make sense, and
+  one worked example across all stages ties the concepts to the code. (c, d) Never describe or
+  cite a paper that was not read; say what the source was.
+- **Alternatives considered:** Numbered explainer files as in the plan (rejected by decision 66);
+  a pipeline explainer that repeats the code guides (duplication; the explainer follows the data
+  and links to the guides for the code); reading notes from memory of the papers (not allowed).
+- **Decided by:** Proposed by Claude, approved by Anika
+
+### 75. A redirected check run builds its own scoring2a
+
+- **Date:** 2026-12-17
+- **Decision:** When `PROCESSED` is redirected, the Makefile compiles scoring2a into
+  `<PROCESSED>/bin/scoring2a` instead of `tools/scoring2a/scoring2a` (a `make` conditional on
+  `PROCESSED`; `SCORING2A=…` still overrides it). The check command stays
+  `make -B phase-1 PROCESSED=<scratch>/p OUT=<scratch>/r`, with both folders redirected, and
+  writes nothing inside the repo outside the scratch folders. The check is still recompiled from
+  source every time.
+- **Why:** With `-B`, the old Makefile recompiled the repo's own binary. That made the repo's
+  score file look out of date, so the next plain `make phase-1` re-scored in place and would
+  have rerun GOBNILP and rewritten the log reported to Jirka (caught and stopped on 2026-12-17;
+  `docs/reports/infrastructure.md`, Surprises). A check must not be able to change what it checks.
+- **Alternatives considered:** (b) document the check without `-B` (an empty scratch folder is
+  rebuilt anyway, but scoring2a would not be recompiled from source, so the check would test
+  less); (c) `touch` the repo's derived files after each check (a manual step, easy to forget);
+  a separate `BUILD=` variable (would have to be remembered on every check run).
+- **Decided by:** Proposed by Claude (option a), approved by Anika
